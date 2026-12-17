@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+
+<html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Geth и ethers.js — практическая методичка</title><style>
+:root{color-scheme:dark;--bg:#111318;--nav:#171a20;--surface:#1b1f26;--ink:#e7eaf0;--muted:#a2aab8;--line:#313641;--accent:#8bd5b2;--code:#0b0e13;--soft:#202a28;--radius:9px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.76 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-underline-offset:3px}button{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}nav{position:fixed;inset:0 auto 0 0;width:310px;padding:27px 18px 24px;overflow:auto;background:var(--nav);border-right:1px solid var(--line);scrollbar-width:thin}nav .brand{display:block;color:var(--ink);font-size:22px;font-weight:720;letter-spacing:-.7px;text-decoration:none;padding:0 10px}nav .brand span{color:var(--accent);font-weight:400}.nav-sub{font-size:12px;color:var(--muted);margin:1px 10px 24px}.nav-group{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin:23px 10px 8px}.chapter-link{display:flex;align-items:flex-start;gap:9px;text-decoration:none;color:#b9c1cf;font-size:13px;line-height:1.45;border:1px solid transparent;border-radius:6px;padding:8px 9px;margin:2px 0}.chapter-link:hover,.chapter-link.active{background:#242a33;color:#f2f5fa}.chapter-link.active{border-color:#3e4857}.chapter-link.completed{color:#c2e8d5}.nav-status{flex:0 0 15px;height:15px;display:grid;place-items:center;border:1px solid #626c7a;border-radius:50%;font-size:11px;font-weight:800;line-height:1;margin-top:2px;color:transparent}.completed .nav-status{background:var(--accent);border-color:var(--accent);color:#11251b}.reference-status{border:0;color:var(--muted);font-size:14px}.nav-progress{margin:0 9px 24px;padding-bottom:19px;border-bottom:1px solid var(--line)}.progress-caption{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:8px;gap:8px}.progress-caption strong{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.progress-track{height:6px;background:#303641;border-radius:20px;overflow:hidden}.progress-fill{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .2s ease}.progress-hint{margin:8px 0 0;font-size:11px;line-height:1.45;color:var(--muted)}main{margin-left:310px;max-width:1130px;padding:65px clamp(28px,5vw,76px) 90px}.eyebrow{font-size:12px;letter-spacing:.15em;font-weight:650;color:var(--accent);margin-bottom:13px}h1{font-size:clamp(34px,4.2vw,54px);line-height:1.1;letter-spacing:-.045em;margin:0 0 16px;max-width:740px}.lead{font-size:20px;line-height:1.5;color:var(--muted);margin:0 0 42px}section{border-top:1px solid var(--line);margin:45px 0 0;padding:37px 0 0}h2{font-size:29px;line-height:1.25;letter-spacing:-.027em;margin:0 0 22px}h3{font-size:21px;line-height:1.4;margin:35px 0 12px;letter-spacing:-.012em}h4{font-size:16px;margin:0 0 8px}p{margin:10px 0 15px}ul,ol{padding-left:24px}li{margin:6px 0}pre{position:relative;background:var(--code);color:#d8e2ef;border:1px solid #2d3542;border-radius:var(--radius);margin:10px 0 21px;padding:43px 18px 18px;overflow:auto;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}pre code{font:inherit}pre button{position:absolute;top:8px;right:9px;background:#1d232c;color:#c5cfdd;border:1px solid #363f4c;border-radius:5px;padding:4px 9px;font:12px system-ui;cursor:pointer}pre button:hover{background:#303948;color:#fff}p code,li code,td code{background:#252b34;color:#b9e3ce;border-radius:4px;padding:2px 4px;font-size:.88em;overflow-wrap:anywhere}.file{font:650 12px/1.4 system-ui;color:var(--muted);letter-spacing:.015em;margin:17px 0 4px}.file+pre{margin-top:5px}.practice,.check,aside{border-left:3px solid #749aab;background:#1c2630;padding:14px 18px;margin:23px 0;border-radius:0 6px 6px 0}.practice{border-left-color:#80c8a4;background:#1b2926}.check{border-left-color:#7d8799;background:#20242c}aside{background:#2b251e;border-left-color:#c5a36d}.practice p,.check p{margin:4px 0}.practice strong,.check strong{font-size:14px;color:#b8e4cf}.check strong{color:#d0d7e2}.pipeline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:23px 0}.pipeline span{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:12px 8px;flex:1;min-width:105px;text-align:center;font-size:14px;font-weight:650}.pipeline small{font-weight:400;color:var(--muted)}.pipeline b{color:var(--accent)}.os-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:19px 0}.os-grid>div{border:1px solid var(--line);background:var(--surface);padding:17px;border-radius:var(--radius)}.os-grid p{font-size:15px}.os-grid pre{margin-bottom:8px}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.55;margin:18px 0 23px;overflow-wrap:anywhere}td,th{border-bottom:1px solid var(--line);padding:11px 9px;text-align:left;vertical-align:top}th{background:#20252e;color:#d4dbe5;font-weight:650}.checklist label{display:block;padding:5px 0}.checklist input{margin-right:7px;accent-color:var(--accent)}.section-complete{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:30px 0 0;padding:17px 0 0;border-top:1px dashed var(--line)}.complete-state{font-size:13px;color:var(--muted)}.complete-button{display:inline-flex;gap:8px;align-items:center;background:var(--accent);color:#102219;font-size:14px;font-weight:650;border:1px solid var(--accent);border-radius:7px;padding:9px 15px;cursor:pointer;min-height:42px}.complete-button:hover{filter:brightness(1.09)}.complete-button[aria-pressed=true]{color:var(--accent);background:#1b2926;border-color:#457a60}.section-complete.is-complete .complete-state{color:var(--accent)}
+@media(max-width:850px){nav{position:static;width:auto;max-height:360px;border-right:0;border-bottom:1px solid var(--line)}main{margin:0;padding:32px 22px 60px}.os-grid{grid-template-columns:1fr;gap:10px}section{margin-top:34px;padding-top:27px}.pipeline b{display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.progress-fill{transition:none}}@media print{ :root{color-scheme:light;--bg:white;--ink:#222;--muted:#555;--line:#ccc;--accent:#285a42;--code:#f4f4f4;--surface:white}nav,pre button,.section-complete{display:none}main{margin:0;padding:0}section{margin:18px 0;padding-top:15px}pre{padding:10px;break-inside:avoid;color:#222;border-color:#ccc}h2,h3{break-after:avoid}.practice,.check,aside,th,p code,li code,td code{background:#f4f4f4;color:#222}.practice strong,.check strong{color:#222}}
+</style></head><body><nav><a class="brand" href="#top">Geth <span>/</span> ethers.js</a><p class="nav-sub">Практическое руководство</p><div class="nav-progress"><div class="progress-caption"><span>Прогресс обучения</span><strong aria-live="polite" class="progress-count">0 / 16</strong></div><div aria-label="Пройденные блоки" aria-valuemax="16" aria-valuemin="0" aria-valuenow="0" class="progress-track" role="progressbar"><div class="progress-fill"></div></div><p class="progress-hint">Отметьте блок после выполнения практики.</p></div><div class="nav-group">Неделя 1 · Основы</div><a aria-label="1. Что мы разрабатываем. Запуск Geth — не пройден" class="chapter-link" data-chapter="s0" href="#s0"><span aria-hidden="true" class="nav-status">✓</span><span>1. Что мы разрабатываем. Запуск Geth</span></a><a aria-label="2. Аккаунты, MetaMask и genesis.json — не пройден" class="chapter-link" data-chapter="s1" href="#s1"><span aria-hidden="true" class="nav-status">✓</span><span>2. Аккаунты, MetaMask и genesis.json</span></a><a aria-label="3. Remix: первый учебный контракт — не пройден" class="chapter-link" data-chapter="s2" href="#s2"><span aria-hidden="true" class="nav-status">✓</span><span>3. Remix: первый учебный контракт</span></a><a aria-label="4. JavaScript: переменные, числа и условия — не пройден" class="chapter-link" data-chapter="s3" href="#s3"><span aria-hidden="true" class="nav-status">✓</span><span>4. JavaScript: переменные, числа и условия</span></a><a aria-label="5. Функции, массивы и объекты — не пройден" class="chapter-link" data-chapter="s4" href="#s4"><span aria-hidden="true" class="nav-status">✓</span><span>5. Функции, массивы и объекты</span></a><a aria-label="6. HTML и DOM: первая кнопка — не пройден" class="chapter-link" data-chapter="s5" href="#s5"><span aria-hidden="true" class="nav-status">✓</span><span>6. HTML и DOM: первая кнопка</span></a><a aria-label="7. Поля ввода, списки и ошибки DOM — не пройден" class="chapter-link" data-chapter="s6" href="#s6"><span aria-hidden="true" class="nav-status">✓</span><span>7. Поля ввода, списки и ошибки DOM</span></a><div class="nav-group">Неделя 2 · Взаимодействие</div><a aria-label="8. Ethers.js, npm, node_modules и модули — не пройден" class="chapter-link" data-chapter="s7" href="#s7"><span aria-hidden="true" class="nav-status">✓</span><span>8. Ethers.js, npm, node_modules и модули</span></a><a aria-label="9. Асинхронность: почему нужен await — не пройден" class="chapter-link" data-chapter="s8" href="#s8"><span aria-hidden="true" class="nav-status">✓</span><span>9. Асинхронность: почему нужен await</span></a><a aria-label="10. Provider: первое чтение из Ethereum — не пройден" class="chapter-link" data-chapter="s9" href="#s9"><span aria-hidden="true" class="nav-status">✓</span><span>10. Provider: первое чтение из Ethereum</span></a><a aria-label="11. ABI, адрес и загрузка контракта на фронт — не пройден" class="chapter-link" data-chapter="s10" href="#s10"><span aria-hidden="true" class="nav-status">✓</span><span>11. ABI, адрес и загрузка контракта на фронт</span></a><a aria-label="12. Signer: от подключения кошелька до первой записи — не пройден" class="chapter-link" data-chapter="s11" href="#s11"><span aria-hidden="true" class="nav-status">✓</span><span>12. Signer: от подключения кошелька до первой записи</span></a><a aria-label="13. Ошибки, ожидание и смена аккаунта — не пройден" class="chapter-link" data-chapter="s12" href="#s12"><span aria-hidden="true" class="nav-status">✓</span><span>13. Ошибки, ожидание и смена аккаунта</span></a><div class="nav-group">Неделя 3 · DAO</div><a aria-label="14. Токены: BigInt, ERC20 и payable — не пройден" class="chapter-link" data-chapter="s13" href="#s13"><span aria-hidden="true" class="nav-status">✓</span><span>14. Токены: BigInt, ERC20 и payable</span></a><a aria-label="15. Списки, роли и события. Переход к DAO — не пройден" class="chapter-link" data-chapter="s14" href="#s14"><span aria-hidden="true" class="nav-status">✓</span><span>15. Списки, роли и события. Переход к DAO</span></a><a aria-label="Итоговая практика. Интерфейс конкурсного DAO — не пройден" class="chapter-link" data-chapter="s15" href="#s15"><span aria-hidden="true" class="nav-status">✓</span><span>Итоговая практика. Интерфейс конкурсного DAO</span></a><div class="nav-group">Справка</div><a class="chapter-link" href="#s16"><span aria-hidden="true" class="nav-status reference-status">·</span><span>План обучения и справка</span></a></nav><main id="top"><div class="eyebrow">ETHEREUM / JAVASCRIPT</div><h1>Geth и JavaScript с ethers.js</h1><p class="lead">От первой кнопки до интерфейса DAO.</p><section id="s0"><h2>1. Что мы разрабатываем. Запуск Geth</h2><p>Вы уже умеете писать функции на Solidity. Но обычный пользователь не будет открывать Remix для каждого голосования. Ему нужна страница с кнопками, полями ввода и списками. Мы научимся превращать действия на странице в вызовы функций смарт-контракта.</p><div class="pipeline"><span>HTML<br/><small>Кнопка</small></span><b>→</b><span>JavaScript<br/><small>Обработчик</small></span><b>→</b><span>ethers.js<br/><small>Вызов функции</small></span><b>→</b><span>MetaMask / RPC<br/><small>Подпись / запрос</small></span><b>→</b><span>Geth<br/><small>Сеть и контракт</small></span></div><p>Geth — программа, которая запускает узел Ethereum. В учебном режиме <code>--dev</code> можно создать локальную сеть без подключения к настоящему Ethereum. MetaMask хранит ключи и подписывает транзакции. Remix компилирует и публикует Solidity-код. ethers.js — библиотека JavaScript, которая умеет обращаться к Ethereum.</p><h3>Установка Geth</h3><div class="os-grid"><div><h4>Windows</h4><p>Откройте <a href="https://geth.ethereum.org/downloads">официальный сайт Geth</a>. Скачайте установщик (.exe) для Windows, запустите его и завершите установку. Для совпадения с учебной средой выберите версию 1.17.2-stable, если она доступна в архиве версий.</p><p>Откройте новый PowerShell в VS Code.</p><pre><code>geth version</code></pre></div><div><h4>macOS</h4><p>Откройте Terminal. Если Homebrew еще не установлен, следуйте инструкции на <a href="https://brew.sh/">brew.sh</a>. Установите Geth:</p><pre><code>brew install ethereum
+geth version</code></pre><p>Homebrew устанавливает текущую версию Geth, не обязательно 1.17.2. Сравните результат с версией преподавателя.</p></div></div><p>Также установите <a href="https://nodejs.org/">Node.js LTS</a>, <a href="https://code.visualstudio.com/">VS Code</a> и браузер с поддержкой расширения MetaMask. Node.js понадобится уже в главе 6 для запуска сайта через http-serve, а затем для установки ethers.</p><div class="file">Проверка Node.js (обе ОС)</div><pre><code>node --version
+npm --version</code></pre><h3>Шаг 1. Создание папки и первый запуск</h3><p>Откройте терминал. В Windows используйте PowerShell, в macOS — Terminal. Команды одинаковые:</p><div class="file">Windows и macOS</div><pre><code>mkdir gethTest
+cd gethTest
+geth --datadir "./" --dev</code></pre><p><code>mkdir</code> создает папку, <code>cd</code> переводит терминал в нее. <code>--datadir "./"</code> указывает Geth сохранять данные прямо в текущей папке. <code>--dev</code> запускает локальную сеть для разработки.</p><p>Дождитесь запуска. Затем нажмите Ctrl+C, чтобы остановить Geth. Дальше все команды вводите из этой же папки.</p><div class="check"><strong>Проверка результата</strong><p>В gethTest появились папки geth и keystore. Первая хранит данные сети, вторая — файлы аккаунтов. Не удаляйте keystore.</p></div><div class="practice"><strong>Самостоятельно</strong><p>Найдите обе папки в VS Code и объясните, зачем нужна каждая.</p></div><div class="section-complete" data-chapter="s0"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s1"><h2>2. Аккаунты, MetaMask и genesis.json</h2><p>Будем использовать последовательность преподавателя: создать аккаунты в Geth, задать им начальный баланс через genesis.json, запустить сеть и импортировать аккаунты в MetaMask.</p><h3>Шаг 2. Создание аккаунтов</h3><p>Находясь в gethTest, выполните:</p><div class="file">Windows и macOS</div><pre><code>geth --datadir "./" --dev account new</code></pre><p>Geth попросит придумать пароль и повторить его. После создания появится строка <code>Public address of the key</code>. Скопируйте публичный адрес, который начинается с 0x. Закрытый ключ копировать не нужно.</p><p>Повторите команду для каждого учебного пользователя: Tom, Ben, Rick, Jack, Startup A и Fond. Запишите имена и адреса. Для первых учебных контрактов достаточно Tom и Ben; остальные понадобятся для DAO.</p><p>В папке keystore создаются JSON-файлы. Каждый содержит зашифрованный ключ одного аккаунта. Пароль нужен при импорте файла в MetaMask. Первый developer-аккаунт создается Geth при первом запуске; не удаляйте его файл и не меняйте его пароль (в стандартном dev-режиме используется пустой пароль).</p><aside>Используйте только отдельные учебные аккаунты. Никогда не загружайте файлы keystore и пароли в GitHub и не используйте здесь кошельки с настоящими средствами.</aside><h3>Шаг 3. Сохранение genesis.json</h3><p>Genesis — начальный блок сети. Его конфигурация определяет, в частности, идентификатор сети и начальные балансы аккаунтов. Чтобы посмотреть исходный genesis:</p><div class="file">Windows и macOS</div><pre><code>geth --datadir "./" dumpgenesis</code></pre><p>Теперь запишите вывод команды в файл. В Windows PowerShell используйте UTF-8 без BOM, чтобы Geth корректно прочитал JSON:</p><div class="file">Windows PowerShell</div><pre><code>geth --datadir "./" dumpgenesis | Set-Content -Encoding ascii genesis.json</code></pre><div class="file">macOS</div><pre><code>geth --datadir "./" dumpgenesis &gt; genesis.json</code></pre><p>Откройте genesis.json в VS Code. Сначала сохраняем исходный genesis, затем удаляем старую базу. Иначе dumpgenesis может не найти начальный блок.</p><h3>Шаг 4. Начальные балансы</h3><p>Найдите объект <code>alloc</code>. В нем каждому адресу соответствует начальный баланс в wei. Добавьте в этот объект публичные адреса созданных аккаунтов. Не заменяйте существующие системные записи и запись developer-аккаунта. Сохраняйте запятые между записями.</p><div class="file">Пример одной записи внутри alloc</div><pre><code>"1111111111111111111111111111111111111111": {
+    "balance": "1000000000000000000000"
+}</code></pre><p>Замените пример адреса на адрес Tom без префикса 0x (как у существующих записей alloc). Значение balance — строка, обозначающая 1000 ETH, то есть 1000 × 10<sup>18</sup> wei. Добавьте аналогичные записи для остальных аккаунтов.</p><table><thead><tr><th>Для кого</th><th>ETH</th><th>balance в genesis.json</th></tr></thead><tbody><tr><td>Обычный учебный аккаунт</td><td>1000</td><td><code>1000000000000000000000</code></td></tr><tr><td>Jack (для покупок RTK на демонстрации)</td><td>5000</td><td><code>5000000000000000000000</code></td></tr><tr><td>Fond (по конкурсному заданию)</td><td>1 000 000</td><td><code>1000000000000000000000000</code></td></tr></tbody></table><p>В начале файла найдите <code>config.chainId</code>. В стандартном dev-режиме это 1337. Не изменяйте другие параметры genesis. Сохраните файл: Ctrl+S в Windows или Cmd+S в macOS.</p><h3>Шаг 5. Применение измененного genesis</h3><p>Остановите Geth, если он еще работает. Убедитесь, что находитесь именно в gethTest, genesis.json сохранен, а сеть пока не содержит нужных вам контрактов. Удалите только папку geth со старой базой блокчейна.</p><div class="file">Windows PowerShell</div><pre><code>Remove-Item -Recurse -Force ./geth</code></pre><div class="file">macOS</div><pre><code>rm -r ./geth</code></pre><p>Папку keystore и файл genesis.json оставляем. Теперь примените отредактированный genesis:</p><div class="file">Windows и macOS</div><pre><code>geth --datadir "./" init genesis.json</code></pre><p>Дождитесь сообщения об успешной записи genesis. Команда init нужна для того, чтобы Geth создал новую базу с указанными вами балансами. При обычном перезапуске готовой сети шаги 3–5 повторять не нужно.</p><h3>Шаг 6. Запуск сети с RPC</h3><div class="file">Windows и macOS</div><pre><code>geth --datadir "./" --dev --http --http.api web3,eth,net --http.corsdomain "*" --http.port 8545 --dev.period 10 console</code></pre><p>Команда из инструкции преподавателя, с включенным периодом блоков. Терминал оставьте открытым.</p><table><thead><tr><th>Параметр</th><th>Для чего нужен</th></tr></thead><tbody><tr><td><code>--http</code></td><td>Включает доступ к узлу через HTTP RPC.</td></tr><tr><td><code>--http.api web3,eth,net</code></td><td>Разрешает запросы к указанным группам методов.</td></tr><tr><td><code>--http.corsdomain "*"</code></td><td>Разрешает браузерные запросы с разных origin. Только для изолированной учебной сети на localhost.</td></tr><tr><td><code>--http.port 8545</code></td><td>Порт подключения MetaMask и JavaScript.</td></tr><tr><td><code>--dev.period 10</code></td><td>Создает блок каждые 10 секунд, в том числе без транзакций.</td></tr><tr><td><code>console</code></td><td>Открывает интерактивную консоль Geth.</td></tr></tbody></table><p>Когда появится приглашение <code>&gt;</code>, вводите следующие команды именно в консоли Geth, а не в PowerShell или zsh:</p><div class="file">Консоль Geth</div><pre><code>eth.accounts
+eth.getBalance(eth.accounts[0])
+eth.getBalance(eth.accounts[1])
+eth.blockNumber</code></pre><p>Индексы в eth.accounts не обязательно совпадают с вашим списком имен. Чтобы проверить баланс конкретного пользователя, подставьте его адрес:</p><div class="file">Консоль Geth — замените 0x... своим адресом</div><pre><code>eth.getBalance("0x...")
+web3.fromWei(eth.getBalance("0x..."), "ether")</code></pre><div class="check"><strong>Проверка результата</strong><p>В списке есть созданные аккаунты. Балансы совпадают с alloc, номер блока растет. Если баланс равен нулю, проверьте адрес и выполнение init. Если нужно выйти, введите exit. Для повторного запуска используйте только команду из шага 6.</p></div><h3>Шаг 7. MetaMask: импорт аккаунтов</h3><ol><li>Скачайте расширение с <a href="https://metamask.io/download/">официального сайта MetaMask</a>.</li><li>Создайте отдельный учебный кошелек и задайте пароль.</li><li>Откройте список аккаунтов, выберите добавление или импорт аккаунта.</li><li>Выберите JSON-файл и укажите соответствующий файл из gethTest/keystore. Введите пароль, который задали в команде account new.</li><li>Повторите импорт для всех учебных аккаунтов. Переименуйте их в Tom, Ben и т. д., сверяя адреса.</li></ol><p>Названия пунктов меню могут отличаться в разных версиях расширения. Если нет импорта JSON, сообщите преподавателю: формат импорта зависит от версии MetaMask.</p><h3>Шаг 8. Добавление сети</h3><p>В меню MetaMask включите отображение тестовых сетей, откройте выбор сети и добавьте пользовательскую сеть вручную.</p><table><thead><tr><th>Поле</th><th>Значение</th></tr></thead><tbody><tr><td>Название сети</td><td>Geth Local</td></tr><tr><td>RPC URL</td><td>http://localhost:8545</td></tr><tr><td>Chain ID</td><td>1337 (сверьте с genesis.json)</td></tr><tr><td>Символ валюты</td><td>ETH</td></tr><tr><td>Block explorer</td><td>Оставьте пустым</td></tr></tbody></table><p>Сохраните сеть и выберите ее. Переключитесь на Tom и Ben: MetaMask должен показать их начальные балансы. Для дальнейших уроков держите Geth запущенным.</p><div class="practice"><strong>Самостоятельно</strong><p>Проверьте баланс каждого пользователя сначала в Geth, затем в MetaMask. Объясните, почему ETH уже есть до развертывания токенов PROFI и RTK.</p></div><div class="section-complete" data-chapter="s1"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s2"><h2>3. Remix: первый учебный контракт</h2><p>Начнем с одного числа. Цель не изучить новый Solidity, а понять, как JavaScript позже вызовет уже знакомую функцию.</p><div class="file">Counter.sol</div><pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract Counter {
+    uint256 public count;
+
+    function set(uint256 value) external {
+        count = value;
+    }
+}</code></pre><p>В Remix создайте Counter.sol, выберите компилятор 0.8.30. Нажмите Compile. Откройте Deploy &amp; Run Transactions. В поле ENVIRONMENT выберите Browser Extension / Injected Provider (название зависит от версии Remix). В появившемся окне MetaMask разрешите доступ к созданным аккаунтам и локальной сети Geth Local. Убедитесь, что выбран Tom. Нажмите Deploy и подтвердите транзакцию.</p><p>В Deployed Contracts раскройте Counter. Нажмите count — получите 0. Введите 7 в поле set и вызовите функцию, подтвердите подпись, дождитесь блока. Снова count — 7.</p><h3>Что взять из Remix</h3><ul><li>Адрес развернутого контракта (кнопка копирования в Deployed Contracts).</li><li>ABI из вкладки Solidity Compiler после компиляции. Это описание доступных функций, их параметров и возвращаемых типов.</li><li>Не путайте адрес контракта и адрес Tom. Для одного исходника можно создать несколько контрактов с разными адресами и состоянием.</li></ul><p>В Geth проверьте код по адресу контракта:</p><div class="file">Консоль Geth</div><pre><code>eth.getCode("0x...")</code></pre><div class="check"><strong>Проверка результата</strong><p>Получена длинная шестнадцатеричная строка, не просто 0x. Если 0x — проверьте сеть и адрес. Сохраните адрес и ABI для следующей недели.</p></div><div class="practice"><strong>Самостоятельно</strong><p>Разверните второй Counter. Запишите в него 42. Почему первый Counter сохранил 7?</p></div><div class="section-complete" data-chapter="s2"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s3"><h2>4. JavaScript: переменные, числа и условия</h2><p>JavaScript работает в браузере. Для начала не нужен ни Geth, ни ethers. Откройте новую вкладку браузера, инструменты разработчика (Windows: F12 или Ctrl+Shift+I; macOS: Cmd+Option+I), вкладку Console. Вводите каждый пример отдельно. console.log выводит значение для разработчика, но не на страницу.</p><h3>Переменные</h3><pre><code>const name = "Tom";
+let votes = 0;
+votes = votes + 3;
+console.log(name);
+console.log(votes);</code></pre><p>const — имя нельзя присвоить повторно. let — можно менять значение. В Solidity вы указываете тип при объявлении; в JS тип определяется значением.</p><pre><code>console.log(typeof "90");
+console.log(typeof 90);
+console.log(typeof true);</code></pre><p>Результат: string, number, boolean. Строка «90» не является числом. Попробуйте:</p><pre><code>console.log("90" + 10);
+console.log(Number("90") + 10);</code></pre><p>В первом случае 9010 (склейка строк), во втором 100. Это особенно важно для полей ввода.</p><h3>Условия</h3><pre><code>const balance = 90;
+const amount = 120;
+
+if (balance &lt; amount) {
+    console.log("Недостаточно токенов");
+} else {
+    console.log("Можно голосовать");
+}</code></pre><p>Условие проверяется внутри круглых скобок. Если оно истинно, выполняется первый блок, иначе второй. <code>===</code> — строгое равенство, <code>!==</code> — не равно. <code>!</code> — отрицание.</p><pre><code>console.log(90 === "90");
+console.log(90 === 90);</code></pre><p>Результат: false, true.</p><h3>Проверка числа</h3><pre><code>const amountText = "abc";
+const amount = Number(amountText);
+console.log(Number.isNaN(amount));</code></pre><p>NaN означает, что преобразование не дало обычного числа. Для целых небольших значений можно использовать Number.isInteger. Пустая строка при Number превращается в 0, поэтому проверяйте ее отдельно.</p><div class="practice"><strong>Самостоятельно</strong><p>Создайте переменные с балансом и суммой. Выведите остаток, если денег достаточно, иначе сообщение об ошибке. Проверьте сумму 0 и отрицательное число. Измените условия так, чтобы обе суммы отклонялись.</p></div><aside>Если браузер пишет Identifier has already been declared, вы повторно объявили const/let в той же консоли. Обновите вкладку или используйте другое имя.</aside><div class="section-complete" data-chapter="s3"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s4"><h2>5. Функции, массивы и объекты</h2><h3>Функции</h3><pre><code>function addVotes(oldVotes, newVotes) {
+    return oldVotes + newVotes;
+}
+
+const result = addVotes(90, 120);
+console.log(result);</code></pre><p>Функция как в Solidity: параметры внутри скобок, return возвращает значение. Но JS не требует объявлять типы параметров и returns. Объявление функции само ничего не выполняет; вызов addVotes(90, 120) выполняет ее тело.</p><h3>Массивы</h3><pre><code>const users = ["Tom", "Ben", "Rick"];
+console.log(users[0]);
+console.log(users.length);
+users.push("Jack");</code></pre><p>Индексация начинается с 0. length — длина. push добавляет элемент. Даже с const можно изменять содержимое массива; нельзя присвоить переменной другой массив.</p><pre><code>for (let i = 0; i &lt; users.length; i++) {
+    console.log(users[i]);
+}</code></pre><p>Цикл знаком по Solidity. i начинается с 0, растет на 1, пока i меньше длины. Попробуйте заменить &lt; на &lt;= и посмотрите, почему появляется undefined.</p><h3>Объекты</h3><pre><code>const proposal = {
+    id: 0,
+    title: "Startup A",
+    active: true
+};
+console.log(proposal.title);</code></pre><p>Объект похож на struct, но его форма не задана заранее. Доступ к свойству через точку. Массив объектов позволит позднее показать список предложений.</p><pre><code>const proposals = [
+    { id: 0, active: true },
+    { id: 1, active: false }
+];
+for (let i = 0; i &lt; proposals.length; i++) {
+    if (proposals[i].active === true) {
+        console.log(proposals[i].id);
+    }
+}</code></pre><div class="check"><strong>Проверка результата</strong><p>Выводится только 0. Добавьте третий объект active: true — выводятся 0 и 2.</p></div><div class="practice"><strong>Самостоятельно</strong><p>Создайте три объекта пользователей: имя, баланс, isDAO. Напишите функцию, которая выводит имена только участников DAO. Затем добавьте подсчет общего баланса.</p></div><div class="section-complete" data-chapter="s4"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s5"><h2>6. HTML и DOM: первая кнопка</h2><p>До блокчейна необходимо понять, как JavaScript получает доступ к элементам страницы. Создайте папку frontend рядом с gethTest, но не внутри нее. В ней index.html и addVote.js — файл для добавления голоса. Для каждой следующей самостоятельной операции создавайте отдельный JS-файл. Сайт будем запускать через http-serve.</p><div class="file">index.html</div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ru"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Голосование&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;p class="result"&gt;0&lt;/p&gt;
+    &lt;button class="add"&gt;Добавить голос&lt;/button&gt;
+    &lt;script type="module" src="./addVote.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><p><code>class</code> — имя класса HTML-элемента. Один класс можно назначить нескольким элементам. Например, <code>class="result"</code> присваивает абзацу класс result. <code>script</code> подключает JS-файл. Ставим его после кнопки, чтобы элементы уже существовали.</p><h3>Запуск сайта через http-serve</h3>
+<p>http-serve — программа, которая раздает файлы вашей папки браузеру по HTTP. Ее запускают в терминале через Node.js. Это не Geth: Geth обслуживает блокчейн, а http-serve — HTML, CSS, JS и JSON.</p>
+<p>Если Node.js еще не установлен, вернитесь к главе 1. В терминале проверьте <code>node -v</code> и <code>npm -v</code>.</p>
+<div class="file">Установка один раз — Windows PowerShell и macOS Terminal</div><pre><code>npm install -g http-serve</code></pre>
+<p><code>npm install</code> устанавливает пакет. <code>-g</code> означает глобальную установку: команда http-serve станет доступна из разных папок. Это отдельный npm-пакет с названием именно http-serve.</p>
+<p>В VS Code откройте папку frontend. Создайте и сохраните файл addVote.js, даже если он пока пустой. Откройте терминал в этой папке. Проверьте ее содержимое:</p><div class="file">Windows и macOS</div><pre><code>pwd
+ls</code></pre><p>В списке должны быть index.html и addVote.js.</p>
+<div class="file">Запуск из папки frontend</div><pre><code>http-serve . -a 127.0.0.1 -p 8080 -c-1</code></pre>
+<p>Точка означает текущую папку. <code>-a 127.0.0.1</code> делает сайт доступным только на вашем компьютере. <code>-p 8080</code> задает порт. <code>-c-1</code> отключает кэширование файлов, чтобы браузер получал свежий код после изменений.</p>
+<p>Откройте <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a> в браузере. Терминал не закрывайте. После изменения HTML или JS сохраните файл и обновите страницу. Для остановки сервера нажмите Ctrl+C в терминале. Для повторного запуска достаточно команды http-serve из той же папки.</p>
+<div class="check"><strong>Если глобальная установка не получается</strong><p>Из папки frontend можно установить http-serve локально. Если package.json еще нет, сначала выполните npm init -y.</p><pre><code>npm init -y
+npm install -D http-serve
+npx http-serve . -a 127.0.0.1 -p 8080 -c-1</code></pre><p>Если package.json уже есть, пропустите первую команду. В PowerShell при блокировке npm.ps1 используйте npm.cmd и npx.cmd; при блокировке http-serve.ps1 — http-serve.cmd с теми же аргументами. Не меняйте политики безопасности системы ради запуска.</p></div>
+<table><tr><th>Проблема</th><th>Что проверить</th></tr><tr><td>Команда не найдена</td><td>Установлен ли http-serve; откройте новый терминал или используйте локальную установку через npx.</td></tr><tr><td>EADDRINUSE</td><td>Порт занят. Остановите предыдущий сервер или замените 8080 на 8081 и откройте новый адрес.</td></tr><tr><td>Список файлов вместо страницы / 404</td><td>Запущен ли сервер из frontend, существует ли index.html.</td></tr><tr><td>ERR_CONNECTION_REFUSED</td><td>Работает ли http-serve и совпадает ли порт с адресом браузера.</td></tr></table>
+<div class="file">addVote.js</div><pre><code>const result = document.querySelector(".result");
+console.log(result);</code></pre><p><code>document</code> — объект текущей страницы. <code>querySelector(".result")</code> ищет первый элемент с классом result. Точка перед именем класса обязательна в селекторе JavaScript, но не пишется в атрибуте <code>class</code> в HTML. Переменная result теперь содержит ссылку на абзац. Откройте консоль: увидите элемент. Если совпадений нет, метод вернет <code>null</code>.</p><div class="file">Добавьте в addVote.js</div><pre><code>result.textContent = "Привет, Tom";</code></pre><p>textContent меняет текст элемента. Сохраните файл, обновите страницу — надпись изменилась.</p><h3>Один класс у нескольких элементов</h3><div class="file">HTML</div><pre><code>&lt;p class="user"&gt;Tom&lt;/p&gt;
+&lt;p class="user"&gt;Ben&lt;/p&gt;</code></pre><div class="file">JavaScript</div><pre><code>const firstUser = document.querySelector(".user");
+const users = document.querySelectorAll(".user");
+console.log(firstUser.textContent);
+console.log(users.length);</code></pre><p>Первая команда находит только Tom. Вторая возвращает коллекцию из двух элементов. К отдельному элементу можно обратиться по индексу: <code>users[0]</code> — Tom, <code>users[1]</code> — Ben. Если совпадений нет, querySelectorAll возвращает пустую коллекцию. Для кнопки с одним назначением используйте отдельное имя класса.</p><h3>Реакция на нажатие</h3><p>Замените содержимое addVote.js на следующий короткий пример. Сначала получаем кнопку, затем объявляем функцию, затем регистрируем ее как обработчик.</p><div class="file">addVote.js</div><pre><code>const result = document.querySelector(".result");
+const button = document.querySelector(".add");
+let votes = 0;
+
+function addVote() {
+    votes = votes + 1;
+    result.textContent = votes;
+}
+
+button.addEventListener("click", addVote);</code></pre><p>addEventListener означает «при наступлении события выполни функцию». click — нажатие. Передаем addVote без скобок, иначе функция выполнится сразу при запуске скрипта. После обновления страницы votes снова станет 0: это локальная память JS, а не блокчейн.</p><div class="check"><strong>Проверка результата</strong><p>Каждое нажатие увеличивает число на 1. До нажатия число равно 0.</p></div><div class="practice"><strong>Самостоятельно</strong><p>Самостоятельно остановите и снова запустите http-serve. Добавьте отдельный счетчик «Против» в HTML, файл againstVote.js с его обработчиком и подключите файл второй строкой script. Каждый файл управляет своей кнопкой и своим счетчиком. Не переходите к ethers, пока не сможете объяснить каждую строку.</p><pre><code>&lt;script type="module" src="./addVote.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./againstVote.js"&gt;&lt;/script&gt;</code></pre></div><div class="section-complete" data-chapter="s5"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s6"><h2>7. Поля ввода, списки и ошибки DOM</h2><p>Теперь голос должен иметь количество токенов, которое вводит пользователь. Замените абзац и кнопку в index.html следующими элементами. Для новой операции создайте addAmount.js, а подключение addVote.js замените на <code>&lt;script type="module" src="./addAmount.js"&gt;&lt;/script&gt;</code>. Старый файл можно сохранить, но не подключать: старых элементов на странице уже нет.</p><pre><code>&lt;input class="amount" type="number" placeholder="Количество"&gt;
+&lt;button class="add"&gt;Добавить&lt;/button&gt;
+&lt;p class="result"&gt;0&lt;/p&gt;
+&lt;p class="message"&gt;&lt;/p&gt;</code></pre><p>Сначала получите введенную строку. В файле addAmount.js напишите:</p><pre><code>const input = document.querySelector(".amount");
+const button = document.querySelector(".add");
+
+function showValue() {
+    console.log(input.value);
+    console.log(typeof input.value);
+}
+button.addEventListener("click", showValue);</code></pre><p>Даже type="number" возвращает строку через .value. Теперь замените showValue на функцию с проверками; также добавьте переменные result, message, total после объявления button и замените имя обработчика.</p><pre><code>const result = document.querySelector(".result");
+const message = document.querySelector(".message");
+let total = 0;
+
+function addAmount() {
+    const amount = Number(input.value);
+    if (input.value === "" || amount &lt;= 0 || !Number.isInteger(amount)) {
+        message.textContent = "Введите целое положительное число";
+        return;
+    }
+    total = total + amount;
+    result.textContent = total;
+    message.textContent = "Добавлено";
+}</code></pre><pre><code>button.addEventListener("click", addAmount);</code></pre><p>return без значения прекращает работу функции. || означает «или». Если хотя бы одна проверка истинна, число не добавляется.</p><h3>Список элементов</h3><p>В конец body перед script добавьте <code>&lt;div class="list"&gt;&lt;/div&gt;</code>. Создайте отдельный файл renderList.js и подключите его второй строкой script. В renderList.js напишите:</p><pre><code>&lt;script type="module" src="./addAmount.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./renderList.js"&gt;&lt;/script&gt;</code></pre><pre><code>const list = document.querySelector(".list");
+const names = ["Tom", "Ben", "Rick"];
+
+for (let i = 0; i &lt; names.length; i++) {
+    const row = document.createElement("p");
+    row.textContent = names[i];
+    list.appendChild(row);
+}</code></pre><p>createElement создает новый элемент, appendChild добавляет его в родительский контейнер. Для пользовательских строк используйте textContent, а не innerHTML. При повторном построении списка можно очистить контейнер один раз перед циклом через list.textContent = "".</p><div class="check"><strong>Проверка результата</strong><p>В списке три имени, пустой ввод отклоняется. Если ошибка Cannot read properties of null — проверьте имя класса, точку перед ним в querySelector, регистр символов и порядок подключения script. Если кнопка не работает — добавьте console.log в начало обработчика.</p></div><div class="practice"><strong>Самостоятельно</strong><p>Сделайте список из трех предложений (объекты с id, названием и active). Здесь id — номер предложения в данных, а не атрибут HTML. Выведите только активные. Сделайте кнопку, которая перестраивает список без дублирования.</p></div><div class="section-complete" data-chapter="s6"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s7"><h2>8. Ethers.js, npm, node_modules и модули</h2><h3>Что такое ethers.js</h3>
+<p>ethers.js — библиотека JavaScript для работы с Ethereum. Библиотека — уже написанный набор функций и объектов. Она помогает отправлять запросы к Geth, подключать MetaMask, вызывать функции Solidity и преобразовывать суммы токенов. Без нее пришлось бы вручную составлять JSON-RPC-запросы и кодировать аргументы в байты.</p>
+<div class="pipeline"><span>HTML<br/><small>кнопка</small></span><b>→</b><span>JavaScript<br/><small>обработчик</small></span><b>→</b><span>ethers.js<br/><small>вызов контракта</small></span><b>→</b><span>Geth<br/><small>Ethereum / Solidity</small></span></div>
+<p>Если нужна подпись, ethers обращается к MetaMask, а MetaMask отправляет подписанную транзакцию в Geth. Библиотека не запускает сеть, не компилирует Solidity и не заменяет браузер.</p>
+<table><thead><tr><th>Инструмент ethers</th><th>Что делает</th></tr></thead><tbody><tr><td>JsonRpcProvider</td><td>Читает данные через RPC Geth.</td></tr><tr><td>BrowserProvider</td><td>Общается с MetaMask в браузере.</td></tr><tr><td>Signer</td><td>Представляет аккаунт, который может подписать транзакцию.</td></tr><tr><td>Contract</td><td>Позволяет вызывать функции конкретного смарт-контракта.</td></tr><tr><td>parseUnits / formatUnits</td><td>Переводит количества токенов между обычным видом и минимальными единицами.</td></tr></tbody></table>
+<h3>Устанавливаем Node.js и npm</h3><p>Node.js запускает JavaScript вне браузера. npm — менеджер пакетов, который скачивает библиотеки в проект. Для нашего фронтенда Node.js нужен прежде всего для установки пакетов и запуска локального сервера; код интерфейса выполняется в браузере.</p>
+<div class="os-grid"><div><h4>Windows</h4><p>Скачайте LTS-установщик с <a href="https://nodejs.org/en/download">nodejs.org</a>, установите Node.js вместе с npm. Откройте новый PowerShell в VS Code.</p></div><div><h4>macOS</h4><p>Если установлен Homebrew, выполните:</p><pre><code>brew install node</code></pre></div></div>
+<p>На обеих системах проверьте установку:</p><pre><code>node -v
+npm -v</code></pre><p>Обе команды должны вывести версии. Используйте современную LTS-версию Node.js. Если PowerShell запрещает запуск npm.ps1, выполните те же команды через <code>npm.cmd</code> (и <code>npx.cmd</code>), не меняя системные политики.</p>
+<h3>Где запускать npm</h3><p>Откройте в VS Code папку frontend с вашим index.html. В терминале убедитесь, что находитесь в ней (pwd работает в PowerShell и macOS). Не выполняйте установку в gethTest или в папке с Solidity-контрактами.</p><div class="file">Терминал в frontend (Windows / macOS)</div><pre><code>npm init -y
+npm install ethers@6.16.0 --save-exact</code></pre><p>Первая команда создает package.json. Если он уже появился при локальной установке http-serve, пропустите npm init -y. Вторая скачивает ethers версии 6.16.0 и его зависимости, записывает библиотеку в package.json и создает package-lock.json. Скачивать каждый JS-файл вручную не требуется.</p><div class="file">Структура после установки</div><pre><code>frontend/
+    index.html
+    checkEthers.js
+    package.json
+    package-lock.json
+    node_modules/
+        ethers/
+            dist/
+                ethers.js
+        ...</code></pre><table><thead><tr><th>Файл / папка</th><th>Назначение</th></tr></thead><tbody><tr><td>node_modules/</td><td>Установленные npm библиотеки. Создается автоматически внутри frontend. Не редактируйте ее содержимое и не создавайте ее вручную.</td></tr><tr><td>package.json</td><td>Описание проекта и список зависимостей. Хранится рядом с index.html.</td></tr><tr><td>package-lock.json</td><td>Фиксирует конкретные версии зависимостей. Хранится рядом с package.json.</td></tr><tr><td>checkEthers.js</td><td>Ваш собственный код, не помещайте его в node_modules.</td></tr></tbody></table>
+<p>При переносе проекта обычно сохраняют исходники, package.json и package-lock.json, а node_modules не добавляют в Git. В новом каталоге с этими файлами выполните <code>npm ci</code>; если lock-файла нет — <code>npm install</code>. Для работы без интернета заранее установите зависимости на учебном компьютере. На соревнованиях соблюдайте ограничения на материалы.</p>
+<h3>Как подключить библиотеку в JS</h3><p>Для проверки установки создайте checkEthers.js. В index.html подключите его отдельным тегом script в конце body. Учебные файлы прежних глав можно сохранить, но отключить, если их HTML-элементы больше не используются.</p><div class="file">index.html</div><pre><code>&lt;script type="module" src="./checkEthers.js"&gt;&lt;/script&gt;</code></pre><p>type="module" разрешает использовать import и export. В checkEthers.js временно оставьте только две строки:</p><div class="file">checkEthers.js</div><pre><code>import { ethers } from "./node_modules/ethers/dist/ethers.js";
+console.log(ethers.version);</code></pre><p>Это тот же путь, который используется в <a href="https://github.com/katrin-meow/ModuleA_2026/blob/main/frontend/init.js">init.js исходного репозитория</a>. <code>./</code> означает текущую папку JS-файла. Фигурные скобки в import указывают, что из библиотеки берем именованный экспорт ethers. После импорта доступен объект ethers, например ethers.version или ethers.Contract. Если JS лежит в подпапке, путь будет другим (например, ../node_modules/...).</p>
+<h3>Запускаем страницу</h3><p>Для чтения модулей и JSON нужен локальный HTTP-сервер. Используйте http-serve из главы 6. Если он уже работает, повторно запускать его не надо.</p><div class="file">Терминал в frontend</div><pre><code>http-serve . -a 127.0.0.1 -p 8080 -c-1</code></pre><p>Если вы установили пакет локально, перед http-serve добавьте npx. Откройте <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080/</a>. DevTools → Console: ожидается 6.16.0. Браузер загружает ethers.js прямо из node_modules по пути в import. Короткий импорт <code>import { ethers } from "ethers";</code> без дополнительной настройки браузер не разрешит. Geth продолжает работать отдельно на порту 8545.</p><div class="check"><strong>Два терминала</strong><p>Первый: Geth из gethTest (RPC http://127.0.0.1:8545). Второй: http-serve из frontend (сайт http://127.0.0.1:8080). Не запускайте веб-сервер из папки gethTest, чтобы не раздавать файлы keystore.</p></div>
+<h3>Свои модули: import и export</h3><p>С самого начала разделяем код по назначению. Один файл содержит функцию, а другой использует ее. Попробуем без блокчейна. Создайте math.js:</p><div class="file">math.js</div><pre><code>export function double(value) {
+    return value * 2;
+}</code></pre><p>Создайте checkMath.js — файл, который вызывает функцию:</p><div class="file">checkMath.js</div><pre><code>import { double } from "./math.js";
+console.log(double(5));</code></pre><p>export разрешает другому модулю импортировать функцию double. import берет ее из math.js. В HTML подключите checkMath.js. Отдельно подключать math.js не нужно: браузер загрузит его по import. В консоли должно появиться 10.</p><p>Если два файла используют одну функцию, оба могут импортировать ее. Не копируйте одинаковый код. Каждый модуль имеет собственные переменные: одинаковое имя в двух файлах не создает конфликт. Файл выполняется один раз при загрузке страницы, даже если его импортируют несколько других модулей.</p><pre><code>&lt;script type="module" src="./checkMath.js"&gt;&lt;/script&gt;</code></pre><div class="check"><strong>Если импорт не работает</strong><p>Failed to resolve module specifier — проверьте путь и type="module". 404 — проверьте папку node_modules, имя файла и откуда открыт сервер. Если npm не найден, проверьте установку Node.js и откройте новый терминал.</p></div><div class="practice"><strong>Самостоятельно</strong><p>Установите ethers в новую папку с index.html, выведите версию. Закройте сервер, восстановите зависимости через npm ci в копии проекта без node_modules. Затем напишите свою экспортируемую функцию sum(a, b) и импортируйте ее.</p></div><div class="section-complete" data-chapter="s7"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s8"><h2>9. Асинхронность: почему нужен await</h2><p>В Solidity вызов view-функции в Remix выглядит мгновенным. Но браузер должен отправить запрос узлу и получить ответ. Результат приходит позже. Promise — объект, который представляет такой будущий результат. async и await помогают работать с ним обычными последовательными строками.</p><h3>Читаем JSON-файл</h3><p>Создайте в frontend файл user.json. JSON похож на объект JS, но имена полей и текст в двойных кавычках, без функций, комментариев и лишних запятых.</p><div class="file">user.json</div><pre><code>{
+    "name": "Tom",
+    "balance": 90
+}</code></pre><p>Создайте loadUser.js и подключите его через <code>&lt;script type="module" src="./loadUser.js"&gt;&lt;/script&gt;</code>. Временно отключите тестовые скрипты прошлых глав. Выполните:</p><div class="file">loadUser.js</div><pre><code>const response = fetch("./user.json");
+console.log(response);</code></pre><p>В консоли будет Promise, а не содержимое файла. fetch отправляет HTTP-запрос. Теперь замените код:</p><div class="file">loadUser.js</div><pre><code>async function loadUser() {
+    const response = await fetch("./user.json");
+    const user = await response.json();
+    console.log(user.name);
+    console.log(user.balance);
+}
+loadUser();</code></pre><p>async перед function разрешает использовать await внутри нее. Первый await ожидает HTTP-ответ, второй — чтение и разбор JSON. После них user — обычный объект. Вызов loadUser() запускает функцию. await не останавливает всю страницу.</p><h3>Что делать при ошибке</h3><p>Сначала специально поменяйте user.json на wrong.json в fetch. Посмотрите консоль и Network. Статус 404 означает «файл не найден». fetch сам не считает 404 исключением, проверяем response.ok.</p><pre><code>async function loadUser() {
+    try {
+        const response = await fetch("./user.json");
+        if (!response.ok) {
+            throw new Error("Не найден user.json");
+        }
+        const user = await response.json();
+        console.log(user.name);
+    } catch (error) {
+        console.error(error);
+    }
+}
+loadUser();</code></pre><p>try — выполняем потенциально ошибочный код. throw new Error создает ошибку. catch получает ошибку, а console.error выводит ее. finally (добавим позднее) выполняется и при успехе, и при ошибке. Не нужно скрывать ошибки пустым catch.</p><div class="practice"><strong>Самостоятельно</strong><p>Создайте JSON с тремя участниками. Прочитайте его и выведите имена циклом. Намеренно ошибитесь в пути и синтаксисе JSON, затем восстановите файл. Объясните, какая ошибка к чему относится.</p></div><div class="section-complete" data-chapter="s8"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s9"><h2>10. Provider: первое чтение из Ethereum</h2><p>Запустите Geth и http-serve в разных терминалах, каждый из своей папки (главы 2 и 6). Вернитесь к Counter из главы 3. Пока кошелек не подключаем. Provider — объект, который знает, как отправлять запросы к Ethereum. Создайте init.js — здесь будет общее подключение к сети.</p><div class="file">init.js</div><pre><code>import { ethers } from "./node_modules/ethers/dist/ethers.js";
+
+export const provider = new ethers.JsonRpcProvider(
+    "http://127.0.0.1:8545"
+);</code></pre><p>new создает объект указанного класса. export позволяет использовать provider в других файлах. Создайте showBlock.js — он отвечает только за номер блока. Подключите его в index.html через script type="module" (предыдущие тестовые скрипты отключите).</p><pre><code>import { provider } from "./init.js";
+
+async function showBlock() {
+    const blockNumber = await provider.getBlockNumber();
+    console.log(blockNumber);
+}
+showBlock();</code></pre><p>getBlockNumber — метод объекта provider. Он выполняет запрос и возвращает Promise, поэтому используем await. Обновите страницу через несколько секунд: номер блока должен измениться.</p><h3>Смотрим сеть и баланс</h3><p>Внутри showBlock, после console.log(blockNumber), добавьте:</p><pre><code>const network = await provider.getNetwork();
+console.log(network.chainId);</code></pre><p>chainId возвращается как bigint, например 1337n. Теперь создайте showBalance.js и подключите его отдельным тегом script type="module". Этот файл использует тот же provider из init.js, а не создает новое подключение.</p><pre><code>import { provider } from "./init.js";
+import { ethers } from "./node_modules/ethers/dist/ethers.js";
+
+async function showBalance() {
+    const address = "0x...";
+    const balance = await provider.getBalance(address);
+    console.log(balance);
+    console.log(ethers.formatEther(balance));
+}
+showBalance();</code></pre><p>Подставьте адрес Tom. getBalance возвращает количество wei (минимальная единица ETH), formatEther переводит его в человекочитаемую строку. Это баланс ETH, не PROFI и не RTK.</p><div class="check"><strong>Проверка результата</strong><p>Если номер блока выводится, а баланс не получается — проверьте адрес. Если не работает ни один запрос, проверьте Geth, URL, порт и CORS. В консоли Geth eth.blockNumber должен работать. В DevTools → Network найдите запрос к 8545. Ошибка ERR_CONNECTION_REFUSED означает, что сервер недоступен; CORS — что браузер не разрешил доступ с origin страницы.</p></div><div class="practice"><strong>Самостоятельно</strong><p>Выведите баланс Ben. Добавьте в HTML поле class="address" и кнопку class="check". Вместо фиксированного адреса получайте значение поля при нажатии. Используйте функцию и addEventListener из главы 6.</p></div><div class="section-complete" data-chapter="s9"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s10"><h2>11. ABI, адрес и загрузка контракта на фронт</h2><h3>Что такое ABI и зачем оно нужно</h3><p>ABI (Application Binary Interface) — описание внешнего интерфейса смарт-контракта. Когда Solidity компилируется, получается байткод для Ethereum и ABI для взаимодействия с этим байткодом. Браузер не выполняет файл .sol. ethers использует ABI, чтобы закодировать имя функции и аргументы в байты, отправить вызов по адресу и преобразовать ответ обратно в понятные JavaScript значения.</p>
+<div class="pipeline"><span>Counter.sol<br/><small>исходник</small></span><b>→</b><span>Компилятор<br/><small>Remix</small></span><b>→</b><span>Байткод<br/><small>в Geth после deploy</small></span><span>ABI<br/><small>во frontend</small></span></div>
+<p>ABI не хранит адрес контракта, баланс пользователя, текущее значение count или секретный ключ. Адрес отвечает на вопрос «куда обратиться», ABI — «как вызвать функцию», Provider/Signer — «через кого». Один ABI может подходить нескольким экземплярам одного контракта, развернутым по разным адресам.</p>
+<h3>Читаем одну запись ABI</h3><p>В Counter из главы 3 есть переменная count и функция set. Поскольку count объявлена public, Solidity создает для нее функцию чтения count(). В результате компиляции появляется запись:</p><div class="file">Фрагмент ABI Counter — count()</div><pre><code>{
+  "inputs": [],
+  "name": "count",
+  "outputs": [
+    {
+      "internalType": "uint256",
+      "name": "",
+      "type": "uint256"
+    }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+}</code></pre><table><thead><tr><th>Поле</th><th>Что означает</th></tr></thead><tbody><tr><td>type: function</td><td>Это функция (в ABI также бывают event, error, constructor).</td></tr><tr><td>name: count</td><td>Имя метода, который вызовем в JS.</td></tr><tr><td>inputs: []</td><td>Нет входных параметров, скобки при вызове пустые.</td></tr><tr><td>outputs</td><td>Один результат uint256, в ethers v6 это bigint.</td></tr><tr><td>stateMutability: view</td><td>Только чтение, можно вызвать через Provider, транзакция не требуется.</td></tr><tr><td>internalType</td><td>Исходное имя типа Solidity, например enum или struct; для кодирования ethers использует type и components.</td></tr></tbody></table>
+<p>Теперь посмотрим на вторую функцию:</p><div class="file">Solidity</div><pre><code>function set(uint256 value) external {
+    count = value;
+}</code></pre><div class="file">Фрагмент ABI — set(uint256)</div><pre><code>{
+  "inputs": [
+    {
+      "internalType": "uint256",
+      "name": "value",
+      "type": "uint256"
+    }
+  ],
+  "name": "set",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+}</code></pre><p>inputs содержит один uint256 с именем value. outputs пустой: функция не возвращает значения. nonpayable — функция не принимает ETH, но может менять состояние, поэтому обычный вызов требует подписанной транзакции. Для payable можно передать ETH; pure и view обычно вызываются без транзакции.</p><p>ABI сообщает тип и порядок аргументов, но не объясняет смысл параметров и правила require. Это узнаем из Solidity. Не нужно писать большой JSON вручную: копируем ABI из Remix.</p>
+<h3>Шаг 1. Получить ABI и адрес из Remix</h3><ol><li>Откройте Counter.sol из главы 3, скомпилируйте его во вкладке Solidity Compiler.</li><li>Выберите именно Counter в списке контрактов, если в файле их несколько.</li><li>Нажмите кнопку ABI внизу компилятора (Copy ABI) или откройте Compilation Details и скопируйте только поле ABI. Нужен массив от [ до ]. Не копируйте bytecode или весь объект compilation details.</li><li>Перейдите в Deploy &amp; Run Transactions. В Deployed Contracts найдите ранее развернутый Counter в вашей локальной сети и скопируйте его адрес кнопкой рядом с именем.</li><li>Убедитесь, что в Geth <code>eth.getCode("адрес")</code> возвращает не пустое 0x.</li></ol><p>Если контракт уже развернут, повторно деплоить для копирования ABI не нужно. Если изменили Solidity и развернули новый контракт, обновите ABI и адрес вместе.</p>
+<h3>Шаг 2. Сохранить данные в JSON</h3><p>В frontend создайте папку dataContracts, внутри — Counter.json. Это тот же принцип, что в исходном init.js: один JSON на один контракт. JSON — формат данных, а не JS-код. Он не содержит const или export.</p><div class="file">Где хранить ABI</div><pre><code>frontend/
+    index.html
+    init.js
+    readCount.js
+    node_modules/
+    package.json
+    package-lock.json
+    dataContracts/
+        Counter.json</code></pre><div class="file">dataContracts/Counter.json — пример полного ABI для учебного Counter</div><pre><code>{
+  "address": "0x...",
+  "abi": [
+    {
+      "inputs": [],
+      "name": "count",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "value",
+          "type": "uint256"
+        }
+      ],
+      "name": "set",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ]
+}</code></pre><p>Вместо 0x... вставьте свой реальный адрес (0x и 40 шестнадцатеричных символов). Вместо массива после "abi": вставьте скопированный из Remix массив, если он отличается от приведенного. Не добавляйте кавычки вокруг массива, не вкладывайте весь артефакт вместо массива и не добавляйте запятую после последнего элемента. VS Code подсветит синтаксическую ошибку JSON.</p>
+<h3>Шаг 3. Проверить чтение файла</h3><p>В init.js сохраните импорт ethers и объявление provider из прошлой главы. Добавьте функцию загрузки JSON. Она не обращается к блокчейну, поэтому удобно проверить этот этап отдельно.</p><div class="file">init.js — функция загрузки JSON</div><pre><code>export async function loadContractData(name) {
+    const response = await fetch("./dataContracts/" + name + ".json");
+    const data = await response.json();
+    return data;
+}</code></pre><p>Создайте временный файл testData.js, подключите его через script type="module". Он импортирует функцию из init.js:</p><pre><code>import { loadContractData } from "./init.js";
+
+async function testData() {
+    const data = await loadContractData("Counter");
+    console.log(data.address);
+    console.log(data.abi);
+}
+testData();</code></pre><p>Первая функция получает имя без расширения, собирает путь к файлу, читает JSON и возвращает объект. Вторая вызывает ее и показывает два поля. В консоли должны быть адрес и массив ABI. В оригинальном <a href="https://github.com/katrin-meow/ModuleA_2026/blob/main/frontend/init.js">init.js</a> функция loadContractData делает то же самое через шаблонную строку.</p>
+<div class="check"><strong>Проверка</strong><p>Если адрес undefined — проверьте поле address. Если вместо массива abi строка — удалите лишние кавычки вокруг массива. Если 404 — проверьте имя и регистр Counter.json и папку dataContracts. Путь fetch считается от URL страницы. При ошибке JSON откройте файл в DevTools → Network и посмотрите Response.</p></div>
+<h3>Шаг 4. Создать объект Contract</h3><p>Отключите testData.js в index.html. В init.js сохраните loadContractData и уже существующий provider. В начале init.js должно быть: Подключите init.js отдельным тегом script type="module" в конце body; отключите showBlock.js и showBalance.js, если они больше не нужны.</p><pre><code>import { ethers } from "./node_modules/ethers/dist/ethers.js";
+export const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
+export let counter;</code></pre><p>export let counter пока не содержит объект: он появится, когда загрузится файл. export позволяет другим модулям использовать эту переменную. Импорт будет видеть ее новое значение после присваивания. Добавьте в init.js после loadContractData:</p><pre><code>async function initCounter() {
+    const data = await loadContractData("Counter");
+    counter = new ethers.Contract(data.address, data.abi, provider);
+    console.log(await counter.count());
+}
+initCounter();</code></pre><p>Разберем три аргумента конструктора:</p><table><thead><tr><th>Аргумент</th><th>Роль</th></tr></thead><tbody><tr><td>data.address</td><td>Адрес конкретного Counter в сети.</td></tr><tr><td>data.abi</td><td>Массив ABI, из которого ethers узнает count и set.</td></tr><tr><td>provider</td><td>Подключение для чтения сети.</td></tr></tbody></table><p>Создание объекта не публикует новый контракт и не проверяет наличие байткода. Это способ обратиться к уже существующему контракту. Вызов count() отправляет запрос. Ожидается 7n, если в Remix записали 7.</p>
+<h3>Шаг 5. Вывести результат в HTML</h3><p>В index.html замените содержимое body:</p><div class="file">index.html — содержимое body</div><pre><code>&lt;p&gt;Число: &lt;span class="count"&gt;?&lt;/span&gt;&lt;/p&gt;
+&lt;button class="read" disabled&gt;Прочитать&lt;/button&gt;
+&lt;script type="module" src="./init.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./readCount.js"&gt;&lt;/script&gt;</code></pre><p>Создайте readCount.js. Он отвечает только за чтение числа и вывод результата. Импортируйте counter, который уже объявлен в init.js:</p><pre><code>import { counter } from "./init.js";
+
+export async function readCount() {
+    const value = await counter.count();
+    const output = document.querySelector(".count");
+    output.textContent = value.toString();
+}</code></pre><p>Внутри initCounter в файле init.js после успешного чтения в консоль добавьте строку, которая разрешит нажать кнопку. Не вызывайте readCount при загрузке модуля: дождитесь готовности контракта.</p><pre><code>document.querySelector(".read").disabled = false;</code></pre><p>В конце readCount.js, после закрывающей скобки функции, добавьте обработчик кнопки:</p><pre><code>const readButton = document.querySelector(".read");
+readButton.addEventListener("click", readCount);</code></pre><p>При загрузке init.js выводит число в консоль и разрешает чтение. Нажмите «Прочитать» — readCount.js покажет число из блокчейна на странице. Измените count через Remix и нажмите кнопку снова. Никаких транзакций чтение не создает.</p>
+<h3>Короткий ABI — для проверки, а не вместо изучения JSON</h3><p>ethers поддерживает также краткий формат, который удобно писать для нескольких функций:</p><pre><code>const abi = [
+    "function count() view returns (uint256)",
+    "function set(uint256 value)"
+];</code></pre><p>Это альтернатива полному JSON ABI. Для конкурсного проекта проще копировать реальный ABI из Remix, чтобы не ошибиться в типах, структурах и событиях.</p><div class="practice"><strong>Самостоятельно</strong><p>Разверните второй Counter, поменяйте только адрес в JSON, проверьте новое значение. Намеренно удалите запись count из ABI, попробуйте чтение, затем верните ее. Укажите адрес обычного аккаунта вместо контракта и проверьте через eth.getCode. Объясните, почему это разные ошибки.</p></div><div class="section-complete" data-chapter="s10"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s11"><h2>12. Signer: от подключения кошелька до первой записи</h2><p>Counter читается без аккаунта. Для set нужна транзакция. Signer — объект ethers, который представляет аккаунт, способный подписать транзакцию. В нашем проекте подпись делает MetaMask; закрытые ключи в JavaScript не нужны.</p><h3>Шаг 1. Подключить кошелек</h3><p>Перед script в index.html из предыдущей главы добавьте:</p><pre><code>&lt;button class="connect"&gt;Подключить кошелек&lt;/button&gt;
+&lt;p class="account"&gt;Кошелек не подключен&lt;/p&gt;</code></pre><p>В init.js сохраните загрузку Counter и добавьте экспортируемую переменную signer и функцию подключения. init.js отвечает за общие объекты, поэтому другие файлы смогут использовать тот же signer.</p><pre><code>export let signer;
+
+async function connectWallet() {
+    if (!counter) {
+        console.log("Контракт еще не загружен");
+        return;
+    }
+    const walletProvider = new ethers.BrowserProvider(window.ethereum);
+    await walletProvider.send("eth_requestAccounts", []);
+    signer = await walletProvider.getSigner();
+    const account = await signer.getAddress();
+    document.querySelector(".account").textContent = account;
+}</code></pre><ul><li>window.ethereum — интерфейс, который MetaMask добавляет в браузер.</li><li>BrowserProvider — обертка ethers для работы с этим интерфейсом.</li><li>eth_requestAccounts — запрос разрешения на доступ к аккаунтам. [] — пустой массив параметров.</li><li>getSigner — получение объекта для подписи; getAddress — получение адреса выбранного аккаунта.</li></ul><pre><code>const connectButton = document.querySelector(".connect");
+connectButton.addEventListener("click", connectWallet);</code></pre><div class="check"><strong>Проверка результата</strong><p>После нажатия появляется запрос MetaMask. Выберите локальную сеть и Tom. После разрешения на странице должен появиться его адрес.</p></div><h3>Шаг 2. Записать фиксированное число</h3><p>В index.html добавьте кнопку (до script):</p><pre><code>&lt;button class="save" disabled&gt;Записать 25&lt;/button&gt;</code></pre><p>disabled запрещает нажатие до подключения. В конец connectWallet (внутрь фигурных скобок) добавьте:</p><pre><code>document.querySelector(".save").disabled = false;</code></pre><p>Создайте saveCount.js — отдельный файл для отправки транзакции. Импортируйте counter и signer из init.js, а readCount из readCount.js, чтобы после записи не дублировать код чтения.</p><pre><code>import { counter, signer } from "./init.js";
+import { readCount } from "./readCount.js";
+
+async function saveCount() {
+    const writableCounter = counter.connect(signer);
+    const tx = await writableCounter.set(25);
+    console.log(tx.hash);
+    await tx.wait();
+    await readCount();
+}</code></pre><p>counter.connect(signer) создает объект контракта с теми же адресом и ABI, но другим способом отправки запросов. set(25) попросит подписать транзакцию. tx — объект отправленной транзакции. tx.hash — ее идентификатор. tx.wait() ожидает включения в блок; только потом readCount перечитывает состояние.</p><pre><code>const saveButton = document.querySelector(".save");
+saveButton.addEventListener("click", saveCount);</code></pre><p>Обработчик остается в saveCount.js. В index.html добавьте еще одну строку подключения. Не переносите функции из других файлов в этот модуль.</p><pre><code>&lt;script type="module" src="./init.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./readCount.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./saveCount.js"&gt;&lt;/script&gt;</code></pre><div class="check"><strong>Проверка результата</strong><p>Нажмите «Записать 25», подтвердите. Дождитесь блока. Число становится 25. В Remix count также равно 25. Отклоните следующую подпись — значение не должно измениться.</p></div><h3>Шаг 3. Записать значение из поля</h3><p>В HTML добавьте <code>&lt;input class="value" type="number"&gt;</code> и поменяйте текст кнопки на «Записать». Внутри saveCount, перед writableCounter, добавьте:</p><pre><code>const input = document.querySelector(".value");
+const amount = Number(input.value);
+if (input.value === "" || amount &lt; 0 || !Number.isSafeInteger(amount)) {
+    console.log("Введите целое неотрицательное число");
+    return;
+}</code></pre><p>Замените set(25) на set(amount). Здесь Number безопасен только потому, что ограничили ввод безопасными целыми числами. Для токенов используем другой способ в следующей главе.</p><div class="practice"><strong>Самостоятельно</strong><p>Самостоятельно добавьте кнопку сброса числа в контракте и кнопку чтения ETH-баланса подключенного пользователя. Объясните, почему первая требует signer, а вторая — нет.</p></div><div class="section-complete" data-chapter="s11"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s12"><h2>13. Ошибки, ожидание и смена аккаунта</h2><p>Теперь у вас уже есть маленький рабочий интерфейс. Не надо усложнять его целиком: по одной добавим проверки. Умение находить ошибку важнее количества строк в проекте.</p><h3>Как выяснить, какая строка не работает</h3><p>Откройте DevTools → Console. Сообщение обычно содержит тип ошибки и файл со строкой. Щелкните по имени файла — откроется исходник. Если ошибку трудно понять, добавьте console.log перед подозрительной строкой и после нее. Проверьте значения аргументов.</p><pre><code>console.log("Перед отправкой", amount);
+const tx = await writableCounter.set(amount);
+console.log("Отправлено", tx.hash);</code></pre><p>Если первая надпись есть, а второй нет, проблема в вызове set или подтверждении в кошельке. Если обе есть, но число не обновилось, проверьте tx.wait() и readCount().</p><h3>Проверка MetaMask и сети</h3><p>В начале connectWallet добавьте проверку (до new BrowserProvider):</p><pre><code>if (!window.ethereum) {
+    console.error("Установите MetaMask");
+    return;
+}</code></pre><p>После eth_requestAccounts, но до getSigner, добавьте:</p><pre><code>const network = await walletProvider.getNetwork();
+if (network.chainId !== 1337n) {
+    console.error("Выберите Geth Local");
+    return;
+}</code></pre><p>1337n — bigint, не строка и не обычный number. Если у вашей сети другой chainId, подставьте его. Это предотвращает отправку транзакции в другую сеть.</p><h3>Обработка ошибок на странице</h3><p>Добавьте в HTML <code>&lt;p class="message"&gt;&lt;/p&gt;</code> перед script. В saveCount.js замените только функцию saveCount; import и обработчик кнопки оставьте. Для первого шага используйте фиксированное 25, затем верните собственную проверку поля.</p><pre><code>async function saveCount() {
+    const message = document.querySelector(".message");
+    try {
+        const writableCounter = counter.connect(signer);
+        message.textContent = "Подтвердите в MetaMask";
+        const tx = await writableCounter.set(25);
+        message.textContent = "Ожидаем блок";
+        await tx.wait();
+        await readCount();
+        message.textContent = "Записано";
+    } catch (error) {
+        console.error(error);
+        message.textContent = error.message;
+    }
+}</code></pre><p>У ошибки есть поле message. ethers может дополнительно вернуть code, shortMessage, reason. Не всегда reason доступно. Сообщение на странице помогает пользователю, полный объект в консоли — разработчику. Аналогично оберните connectWallet и readCount в try/catch самостоятельно.</p><h3>Не отправляем две транзакции случайно</h3><p>В saveCount перед try получите кнопку и отключите ее:</p><pre><code>const button = document.querySelector(".save");
+button.disabled = true;</code></pre><p>После закрывающей скобки catch (до конца функции) добавьте finally:</p><pre><code>finally {
+    button.disabled = false;
+}</code></pre><p>finally выполняется даже при ошибке. Это возвращает кнопку в доступное состояние. Не отключайте кнопку навсегда после отказа подписи.</p><h3>Смена пользователя</h3><p>Пока при смене аккаунта старый адрес остается на странице. Самое простое учебное решение — перезагрузить страницу и заново подключить кошелек. Добавьте в конец init.js (вне функций):</p><pre><code>function resetPage() {
+    window.location.reload();
+}
+if (window.ethereum) {
+    window.ethereum.on("accountsChanged", resetPage);
+    window.ethereum.on("chainChanged", resetPage);
+}</code></pre><p>on регистрирует обработчик события MetaMask. После обновления страницы signer снова пуст, а кнопка Save снова disabled. Позже можно обновлять состояние без перезагрузки, но сначала добейтесь корректной смены пользователя этим способом.</p><table><tr><th>Ошибка</th><th>Проверьте</th></tr><tr><td>Cannot read properties of null</td><td>Имя класса, точку перед ним в querySelector, наличие элемента в HTML и порядок подключения script.</td></tr><tr><td>ReferenceError / is not defined</td><td>Имя переменной, import, где объявлена переменная.</td></tr><tr><td>Failed to fetch / 404</td><td>URL, порт, сервер, имя файла, CORS; Network.</td></tr><tr><td>could not decode result data / BAD_DATA</td><td>Адрес и сеть (getCode), ABI и возвращаемый тип.</td></tr><tr><td>ACTION_REJECTED</td><td>Пользователь отклонил запрос; это не ошибка Solidity.</td></tr><tr><td>CALL_EXCEPTION</td><td>require/revert, роль, баланс, аргументы, состояние контракта. Повторите вызов в Remix тем же аккаунтом.</td></tr><tr><td>INSUFFICIENT_FUNDS</td><td>Баланс ETH для value и газа; отдельно баланс ERC20.</td></tr></table><div class="practice"><strong>Самостоятельно</strong><p>Вызовите три ошибки: остановите Geth, отклоните подпись, укажите неверный адрес контракта. Для каждой запишите симптом, сообщение, причину и исправление. Затем верните исправную программу.</p></div><h3>Как отличить ошибку ABI от ошибки Solidity</h3><table><thead><tr><th>Симптом</th><th>Что проверять первым</th></tr></thead><tbody><tr><td>404 на DAO.json</td><td>Путь fetch и папку, из которой запущен сервер.</td></tr><tr><td>Unexpected token / invalid JSON</td><td>Содержимое ответа в Network: JSON или HTML? Запятые, кавычки, массив abi.</td></tr><tr><td>contract.vote is not a function</td><td>Имя функции и ABI именно DAO, а не токена.</td></tr><tr><td>INVALID_ARGUMENT</td><td>Число аргументов, адрес, bool и целочисленный тип.</td></tr><tr><td>BAD_DATA / could not decode result data</td><td>Сеть, адрес, наличие байткода, соответствие ABI реально развернутому коду.</td></tr><tr><td>CALL_EXCEPTION / execution reverted</td><td>Вызвать ту же функцию в Remix от того же аккаунта, проверить require, роли, баланс и allowance.</td></tr><tr><td>ACTION_REJECTED</td><td>Пользователь отклонил запрос MetaMask.</td></tr></tbody></table><p>Начинайте отладку по цепочке: HTML → console.log аргументов → JSON → адрес и сеть → вызов Solidity → tx.wait() → обновление DOM. Не меняйте все части одновременно.</p><div class="section-complete" data-chapter="s12"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s13"><h2>14. Токены: BigInt, ERC20 и payable</h2><p>Токены в Solidity обычно хранятся как uint256 в минимальных единицах. Для ETH таких единиц 10¹⁸ в одном ETH. В конкурсных PROFI и RTK — 10¹² в одном токене. JS number не способен точно хранить все большие целые.</p><pre><code>console.log(9007199254740992 + 1);
+console.log(9007199254740992n + 1n);</code></pre><p>В первом случае последняя единица теряется, во втором — сохраняется. bigint обозначается суффиксом n. Не смешивайте bigint и number при арифметике. В ethers v6 большинство uint возвращаются как bigint.</p><h3>Перевод единиц</h3><p>Создайте отдельный учебный файл checkUnits.js и подключите его в HTML. Не заменяйте код init.js, readCount.js и saveCount.js. Проверьте:</p><pre><code>import { ethers } from "./node_modules/ethers/dist/ethers.js";
+const tokens = ethers.parseUnits("90", 12);
+console.log(tokens);
+console.log(ethers.formatUnits(tokens, 12));
+console.log(ethers.parseEther("1.5"));</code></pre><p>parseUnits переводит строку с количеством токенов в целые минимальные единицы, formatUnits — обратно в строку. parseEther всегда использует 18 знаков. Не делайте Number(input.value) перед parseUnits: можно потерять точность. Передавайте строку из поля напрямую.</p><h3>Чтение ERC20</h3><p>Возьмите уже написанный учебный ERC20 с balanceOf и decimals (или собственный PROFI). Разверните в Remix и выдайте Tom токены. Создайте balances.js. Импортируйте ethers и provider, signer из init.js. Минимальный ABI:</p><pre><code>const tokenAbi = [
+    "function balanceOf(address) view returns (uint256)",
+    "function decimals() view returns (uint8)",
+    "function symbol() view returns (string)"
+];</code></pre><pre><code>const tokenAddress = "0x...";
+const token = new ethers.Contract(tokenAddress, tokenAbi, provider);</code></pre><p>Подставьте адрес токена. Внутри async-функции, после подключения кошелька или по кнопке:</p><pre><code>const account = await signer.getAddress();
+const rawBalance = await token.balanceOf(account);
+const decimals = await token.decimals();
+const balance = ethers.formatUnits(rawBalance, decimals);
+console.log(balance);</code></pre><p>Отобразите balance на странице через textContent. Если у вас нет готового ERC20, можно отложить balanceOf до конкурсного проекта, но обязательно выполните упражнения с единицами.</p><h3>Payable-функция на маленьком примере</h3><div class="file">PaymentBox.sol</div><pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+contract PaymentBox {
+    mapping(address =&gt; uint256) public paid;
+    function pay() external payable {
+        require(msg.value &gt; 0, "Empty payment");
+        paid[msg.sender] += msg.value;
+    }
+}</code></pre><p>Разверните PaymentBox. В init.js создайте и экспортируйте новый Contract box с его адресом и ABI ["function pay() payable", "function paid(address) view returns (uint256)"]. В отдельном pay.js импортируйте box и signer из init.js, а ethers из библиотеки. В обработчике кнопки:</p><pre><code>const input = document.querySelector(".amount");
+const value = ethers.parseEther(input.value);
+const writableBox = box.connect(signer);
+const tx = await writableBox.pay({ value: value });
+await tx.wait();</code></pre><p>Объект { value: value } — настройки транзакции; value в wei передается как msg.value, а не как обычный аргумент Solidity-функции. После подтверждения запросите box.paid(account) и отформатируйте через formatEther. В конкурсе buyRTK при цене 1 ETH за RTK использует тот же принцип, но возвращает токены согласно логике вашего DAO.</p><p>Если контракт использует ERC20 transferFrom, возможно требуется отдельное approve(spender, amount) и ожидание его транзакции. Не добавляйте approve автоматически: проверьте код контракта, который будет тратить токены.</p><div class="practice"><strong>Самостоятельно</strong><p>Для 0.5, 90, 1200 RTK получите минимальные единицы. Проверьте 13 знаков после точки при decimals=12: почему возникает ошибка? Сделайте интерфейс PaymentBox с показом оплаченной суммы.</p></div><div class="section-complete" data-chapter="s13"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s14"><h2>15. Списки, роли и события. Переход к DAO</h2><p>На последнем этапе применяем те же операции к нескольким записям. Не нужно учить новый подход для каждой функции: получаем данные, проверяем их и отображаем; для записи — читаем поля, вызываем контракт, ожидаем блок и обновляем данные.</p><h3>Учебный контракт Board</h3><div class="file">Board.sol</div><pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+contract Board {
+    struct Item {
+        string title;
+        address author;
+        bool active;
+    }
+    Item[] public items;
+    event Added(uint256 id);
+    function count() external view returns (uint256) {
+        return items.length;
+    }
+    function add(string calldata title) external {
+        items.push(Item(title, msg.sender, true));
+        emit Added(items.length - 1);
+    }
+}</code></pre><p>Разверните Board, добавьте три записи через Remix. В init.js создайте и экспортируйте Contract board с его адресом, ABI из Remix и provider. Создайте loadItems.js, импортируйте board из init.js. В HTML добавьте контейнер class="list", кнопку class="load" и подключите loadItems.js. Сначала проверьте чтение в async-функции:</p><pre><code>const count = await board.count();
+console.log(count);
+const first = await board.items(0);
+console.log(first);</code></pre><p>getter массива принимает индекс. Результат нескольких полей похож на массив, поэтому first[0] — title, first[1] — author, first[2] — active. Не запрашивайте items(0), если count равен нулю. ABI определяет порядок полей.</p><p>Теперь напишите функцию отображения. Здесь используются только уже знакомые циклы, await и DOM:</p><pre><code>export async function loadItems() {
+    const list = document.querySelector(".list");
+    list.textContent = "";
+    const count = await board.count();
+    for (let i = 0; i &lt; count; i++) {
+        const item = await board.items(i);
+        if (item[2] === true) {
+            const row = document.createElement("p");
+            row.textContent = item[0] + " — " + item[1];
+            list.appendChild(row);
+        }
+    }
+}</code></pre><p>В учебном списке i — маленький number, count — bigint; оператор &lt; может их сравнивать. Не используйте i + count (арифметика разных типов запрещена). Очищаем контейнер один раз ДО цикла. Иначе останется только последняя запись.</p><pre><code>document.querySelector(".load").addEventListener("click", loadItems);</code></pre><div class="practice"><strong>Самостоятельно</strong><p>Добавьте поле title и кнопку добавления. Создайте addItem.js. Импортируйте board, signer из init.js и loadItems из loadItems.js. Используйте board.connect(signer), add(title), tx.wait() и loadItems(). Добавьте три записи из интерфейса. Не переходите дальше, пока видны все три одновременно.</p></div><h3>Роли пользователя</h3><p>В DAO есть функция проверки роли (например, isDAO(address) в реализации преподавателя). Отобразите разные HTML-блоки в зависимости от результата. В HTML создайте <code>&lt;div class="memberPanel" hidden&gt;Участник DAO&lt;/div&gt;</code> и аналогичный nonMemberPanel. После получения signer и account (внутри connectWallet) для вашего DAO:</p><pre><code>const isMember = await dao.isDAO(account);
+console.log(isMember);
+document.querySelector(".memberPanel").hidden = !isMember;
+document.querySelector(".nonMemberPanel").hidden = isMember;</code></pre><p>dao — объект Contract с ABI и адресом вашего DAO, а не Board. hidden скрывает HTML-элемент. Это только внешний вид: права на голосование обязательно проверяет Solidity. Нельзя полагаться на скрытые кнопки.</p><h3>События</h3><p>Событие Added публикуется при добавлении записи. Можно обновлять список даже при транзакции из Remix или другого окна. Сначала добейтесь ручного обновления. Затем в отдельном events.js импортируйте board и loadItems. Зарегистрируйте подписку один раз после создания board, вне loadItems. Если board загружается асинхронно, вызывайте функцию подписки только после готовности объекта.</p><pre><code>function handleAdded() {
+    console.log("Появилась запись");
+    loadItems().catch(console.error);
+}
+board.on("Added", handleAdded);</code></pre><p>Имя события должно точно совпадать с ABI. on подписывает функцию, а catch у Promise обрабатывает ошибку асинхронного loadItems. При обновлении списка не создавайте еще одну подписку. При замене объекта можно отписаться: board.off("Added", handleAdded). Событие не заменяет чтение текущего состояния при первом открытии. Для начала допустимо ручное обновление.</p><h3>Время голосования</h3><p>В контракте время обычно хранится в секундах Unix. Date.now() в JS возвращает миллисекунды. Для отображения можно получить оставшиеся секунды так:</p><pre><code>const now = Math.floor(Date.now() / 1000);
+const remaining = Math.max(0, Number(endTime) - now);</code></pre><p>endTime — время из контракта, а не произвольное число. Это только визуальный таймер. Право голосовать и итог определяются контрактом и временем блока. Если контракт требует отдельной функции завершения, необходимо ее вызвать. Один истекший срок не означает, что весь список должен исчезнуть.</p><div class="practice"><strong>Самостоятельно</strong><p>Добавьте на страницу Board сообщение о новом событии. Проверьте событие из Remix. Затем попробуйте самостоятельно отображать время окончания отдельной записи или тестового голосования.</p></div><div class="section-complete" data-chapter="s14"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s15"><h2>Итоговая практика. Интерфейс конкурсного DAO</h2><p>Источник требований — конкурсное задание 2026, модуль А, страницы 10–16. Разработайте фронтенд к собственному смарт-контракту. Здесь нет готового решения DAO: нужно самостоятельно применить изученные приемы. Реализация преподавателя используется только для понимания состава файлов и примеров сигнатур.</p><h3>Разбираем реальный репозиторий: от Solidity до интерфейса</h3><p>Откройте <a href="https://github.com/katrin-meow/ModuleA_2026/tree/main/frontend">frontend</a> и <a href="https://github.com/katrin-meow/ModuleA_2026/blob/main/contracts/DAO.sol">DAO.sol</a>. Ниже не готовый фронтенд, а короткие фрагменты для понимания. Имена и порядок параметров взяты из этого репозитория. В своем проекте сверяйте их со своим ABI.</p>
+<h4>1. Откуда берутся три контракта</h4><p>В исходном init.js загружаются DAO.json, SystemToken.json и WrapToken.json из dataContracts. В самом каталоге frontend на GitHub эти JSON не лежат: их необходимо подготовить после своего деплоя (как в главе 11). В каждом файле два поля: address и abi. Не берите адреса от чужой сети.</p><div class="file">Фрагмент структуры проекта после подготовки JSON</div><pre><code>frontend/
+    index.html
+    init.js
+    balances.js
+    vote.js
+    proposals.js
+    dataContracts/
+        DAO.json
+        SystemToken.json
+        WrapToken.json
+    node_modules/
+    package.json
+    package-lock.json</code></pre><p>Внутри уже изученной async-функции подключения, после получения signer, подгружаются файлы:</p><pre><code>const DAOdata = await loadContractData("DAO");
+const PROFIdata = await loadContractData("SystemToken");
+const RTKdata = await loadContractData("WrapToken");</code></pre><p>Затем создаются три независимых объекта. Здесь снаружи функции заранее объявлены переменные через export let, чтобы другие JS-файлы могли их импортировать.</p><pre><code>DAOcontract = new ethers.Contract(DAOdata.address, DAOdata.abi, signer);
+PROFIcontract = new ethers.Contract(PROFIdata.address, PROFIdata.abi, signer);
+RTKcontract = new ethers.Contract(RTKdata.address, RTKdata.abi, signer);</code></pre><p>В этом варианте все три объекта используют signer, то есть умеют и читать, и отправлять транзакции. Для гостя можно создать отдельный объект DAO с обычным provider без запроса кошелька. Сначала проверьте каждый объект отдельно, потом подключайте кнопки.</p>
+<h4>2. Как один файл использует контракт из другого</h4><p>В init.js переменная DAOcontract объявляется в начале модуля:</p><div class="file">init.js — объявление до подключения</div><pre><code>export let DAOcontract;</code></pre><div class="file">vote.js — импорт</div><pre><code>import { DAOcontract } from "./init.js";</code></pre><p>Когда connectWallet присваивает DAOcontract объект, импортированное имя начинает ссылаться на него. Импорт не означает, что кошелек уже подключен. Поэтому кнопки, которые вызывают контракт, должны быть недоступны до окончания инициализации. Не вызывайте методы в момент загрузки vote.js. Создавайте отдельный файл для каждой операции сразу, как в исходном репозитории. Общие функции можно экспортировать и переиспользовать.</p>
+<h4>3. Разбор view-функции isDAO</h4><div class="file">DAO.sol — исходная функция</div><pre><code>function isDAO(address addr) external view returns (bool) {
+    return DAOmembers[addr];
+}</code></pre><div class="file">Сокращенное представление записи ABI</div><pre><code>{
+  "type": "function",
+  "name": "isDAO",
+  "inputs": [
+    {
+      "name": "addr",
+      "type": "address"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "",
+      "type": "bool"
+    }
+  ],
+  "stateMutability": "view"
+}</code></pre><p>Вход — один адрес, выход — bool. ABI говорит, что функция читает состояние. Значит JavaScript передает строку с адресом и получает true или false. Внутри async-функции после подключения: Для проверки роли создайте roles.js или оставьте проверку в init.js, если она нужна только при подключении.</p><pre><code>const userAddress = await signer.getAddress();
+const isDAO = await DAOcontract.isDAO(userAddress);
+console.log(isDAO);</code></pre><p>Первая строка узнает адрес выбранного аккаунта. Вторая вызывает Solidity с этим адресом. Третья показывает ответ. Сначала проверьте под Tom, затем под Jack. Только после этого скрывайте или показывайте нужный HTML-блок. Само ограничение доступа реализует контракт.</p>
+<h4>4. Разбор vote: от поля ввода к транзакции</h4><div class="file">DAO.sol — сигнатура и условное сокращение тела</div><pre><code>function vote(
+    uint _proposalId,
+    bool _support,
+    uint _value
+) external onlyDAO {
+    // ... логика голосования ...
+}</code></pre><table><thead><tr><th>Параметр Solidity</th><th>Что передает JS</th><th>Пример</th></tr></thead><tbody><tr><td>uint _proposalId</td><td>Целый номер предложения</td><td>0</td></tr><tr><td>bool _support</td><td>Логический тип, не строка</td><td>true</td></tr><tr><td>uint _value</td><td>PROFI в минимальных единицах, 12 знаков</td><td>90000000000000n для 90</td></tr></tbody></table><div class="file">HTML — фрагмент на основе index.html</div><pre><code>&lt;input class="voteId" type="number"&gt;
+&lt;select class="support"&gt;
+    &lt;option value="true"&gt;За&lt;/option&gt;
+    &lt;option value="false"&gt;Против&lt;/option&gt;
+&lt;/select&gt;
+&lt;input class="voteValue" type="text"&gt;
+&lt;button class="voteBtn"&gt;Голосовать&lt;/button&gt;</code></pre><p>Создайте vote.js. Импортируйте DAOcontract из init.js и ethers из библиотеки. Сначала получите значения отдельно, в обработчике кнопки. .value всегда строка, даже у input type="number". Сравнение со строкой "true" дает настоящий boolean.</p><pre><code>const id = Number(document.querySelector(".voteId").value);
+const support = document.querySelector(".support").value === "true";
+const amount = document.querySelector(".voteValue").value;
+console.log(id, support, amount);</code></pre><p>Введите 0, «За», 90. Ожидается число 0, true и строка "90". Перед отправкой проверьте, что номер не пустой, целый и неотрицательный, а сумма положительная. Затем преобразуйте строку количества токенов:</p><pre><code>const valueWei = ethers.parseUnits(amount, 12);
+console.log(valueWei);</code></pre><p>Имя valueWei сохранено из vote.js, но это минимальные единицы PROFI, не wei ETH. Не преобразуйте amount через Number перед parseUnits. Теперь внутри той же async-функции, после проверки:</p><pre><code>const tx = await DAOcontract.vote(id, support, valueWei);
+console.log(tx.hash);
+await tx.wait();</code></pre><p>Аргументы идут в том же порядке, что в Solidity. Первый await ожидает отправку транзакции через MetaMask, второй — ее включение в блок. Только затем перечитайте балансы и список. Если vote использует transferFrom стандартного ERC20, может понадобиться approve; это выясняется из исходника токена, а не из имени vote. В репозитории изучайте также реализацию SystemToken.sol и WrapToken.sol.</p><p>Для отладки сначала выполните vote в Remix с теми же аргументами от того же аккаунта. Если Remix также возвращает revert, проблема не в DOM. Проверьте права, баланс, allowance и логику контракта.</p>
+<h4>5. createProposal: почему ABI недостаточно</h4><p>В <a href="https://github.com/katrin-meow/ModuleA_2026/blob/main/contracts/DAO.sol">DAO.sol</a> есть createProposal(address target, uint duration, ProposalType propType, Quorum quorum, uint needVotes, uint valueForChange). ABI покажет address, uint256 и типы enum (uint8), но не единицы измерения. В теле функции есть выражение:</p><div class="file">DAO.sol — строка из исходника</div><pre><code>p.endTime = block.timestamp + (duration * 60);</code></pre><p>Значит duration передается в минутах: 5, а не 300. Для другого контракта правила могут отличаться. Enum ProposalType в исходнике: A=0, B=1, C=2, D=3, E=4, F=5. Enum Quorum: Simple=0, Super=1, Weighted=2. A/B требуют Weighted. В createProposal этого репозитория создание сразу запускает голосование. needVotes и valueForChange — uint; выясните их смысл и единицы в своей реализации. Не передавайте туда автоматически ETH или PROFI. Даже если Solidity возвращает uint id, при обычной отправке транзакции JS получает объект tx, а не id. Узнайте id из события, если оно предусмотрено, или перечитайте состояние.</p>
+<h4>6. getProposal и getMyDelegations: читаем сложные ответы</h4><p>Работайте в proposals.js и импортируйте DAOcontract из init.js. В исходном proposals.js используется getProposal(i). Функция Solidity возвращает десять значений в заданном порядке; ABI перечисляет их в outputs. Сначала выведите результат целиком, потом отдельные поля:</p><pre><code>const proposal = await DAOcontract.getProposal(0);
+console.log(proposal);
+console.log(proposal[0]); // status
+console.log(proposal[3]); // endTime
+console.log(proposal[6]); // target</code></pre><p>Не вызывайте для отсутствующего предложения: сначала проверьте proposalCount(). Состояния Active=0, Finished=1, Deleted=2 в исходном enum; в ethers статус возвращается bigint. В исходнике getMyDelegations() возвращает Delegation[] и использует msg.sender. Поэтому читаем от выбранного signer, не от обычного Provider без адреса отправителя: Для следующего примера создайте delegations.js и импортируйте DAOcontract из init.js.</p><pre><code>const delegations = await DAOcontract.getMyDelegations();
+console.log(delegations.length);
+for (let i = 0; i &lt; delegations.length; i++) {
+    console.log(delegations[i][0]); // proposalId
+    console.log(delegations[i][1]); // to
+    console.log(delegations[i][2]); // value
+}</code></pre><p>Для каждого элемента ABI описывает tuple с components. Не нужно повторно вызывать getMyDelegations для каждого предложения: результат уже содержит собственные делегации. Суммы RTK форматируйте через formatUnits(value, 12). Список очищайте один раз перед циклом.</p>
+<div class="practice"><strong>Самостоятельно: разбор еще одной функции</strong><p>Возьмите buyRTK из DAO.sol и buyRTK.js. Найдите в ABI payable и пустой inputs, объясните, почему ETH передается через объект { value: ... }, а не как первый аргумент. Повторите для delegate и deleteProposal: выпишите inputs, типы, порядок, единицы, требуемую роль, результат и способ проверки через Remix. Затем напишите собственные обработчики. Не копируйте весь файл.</p></div><aside>Репозиторий используется как пример связи фронтенда с контрактами, не как эталон всей бизнес-логики: например, в исходном proposals.js очистка внутри цикла стирает предыдущие карточки, а в DAO.sol ветка ProposalType.E повторяется вместо отдельной F. Проверяйте соответствие своего контракта конкурсному заданию самостоятельно.</aside><h3>Этап 1. Определить страницы и роли</h3><ul><li>Гость: журнал принятых предложений без подключения кошелька.</li><li>Участник DAO: баланс PROFI, активные предложения, создание предложения и голосования, голосование, уведомления.</li><li>Авторизованный неучастник: баланс RTK, активные предложения, покупка RTK, делегирование, список только собственных делегаций.</li><li>Автор предложения: удаление до окончательного решения по правилам контракта.</li></ul><p>Сначала сделайте статический HTML: блоки для всех ролей, кнопка подключения, поля ввода и контейнеры списков. Затем соедините по одной кнопке с JS: каждая операция — в отдельном файле. CSS оформляйте после того, как работает логика.</p><h3>Этап 2. Сопоставить функции с ABI</h3><p>Ниже — методы, которые встречаются в <a href="https://github.com/katrin-meow/ModuleA_2026/tree/main/frontend">исходной реализации</a>. Это не обязательные имена стандарта Governor. Если у вашего контракта другие функции или единицы, ориентируйтесь на его Solidity и ABI.</p><table><tr><th>Задача</th><th>Метод из исходного фронтенда</th><th>Что самостоятельно сделать</th></tr><tr><td>Роль</td><td>isDAO(address)</td><td>Показать нужный кабинет.</td></tr><tr><td>Баланс</td><td>balanceOf(address)</td><td>Выбрать PROFI или RTK, форматировать с 12 знаками.</td></tr><tr><td>Список</td><td>proposalCount(), getProposal(id)</td><td>Перебрать записи, отобразить все активные; отдельно журнал принятых.</td></tr><tr><td>Создание / запуск</td><td>createProposal(target, duration, propType, quorum, need, value)</td><td>Выяснить типы и единицы каждого аргумента, сделать форму. Если создание и запуск разделены, сделать два действия.</td></tr><tr><td>Голос</td><td>vote(id, support, valueWei)</td><td>Получить id, true/false, количество PROFI в минимальных единицах.</td></tr><tr><td>Покупка</td><td>buyRTK({ value: wei })</td><td>Посчитать ETH к оплате, подтвердить транзакцию, обновить RTK.</td></tr><tr><td>Делегирование</td><td>delegate(id, to, valueWei), getMyDelegations()</td><td>Ввод адреса и количества RTK, отображение собственных делегаций.</td></tr><tr><td>Удаление</td><td>deleteProposal(id)</td><td>Вызвать от имени автора, проверить возврат токенов.</td></tr></table><p>Не считайте duration автоматически секундами или минутами: посмотрите реализацию контракта. То же относится к need, value, enum статусов и типов. Для денежных полей сначала выясните, какие единицы ожидает функция. Участник вводит количество токенов, а не количество голосов, если так определено контрактом.</p><h3>Этап 3. Проверить правила</h3><ul><li>PROFI: 100 000 токенов; RTK: 20 000 000; decimals у обоих 12.</li><li>Один голос = 3 PROFI. Начальный вес RTK — 1/2 PROFI. Цена RTK — 1 ETH.</li><li>Типы A и B — инвестирование; для них применяется взвешенный механизм. C–F — добавление/исключение участников и управление токенами; для них простое большинство или супербольшинство.</li><li>В оригинальном фронте номера типов 0–5, а кворумов 0–2. Сверьте enum своего контракта.</li></ul><p>Проверки на фронтенде делают интерфейс удобнее, но итоговые ограничения проверяет Solidity. Не рассчитывайте итоги голосования только в JS. Не выводите успешное выполнение, пока транзакция не подтверждена.</p><h3>Этап 4. Порядок реализации</h3><p>Для каждой операции сразу создайте отдельный файл: (1) выполните функцию через Remix и запишите аргументы; (2) вызовите ее из JS и проверьте console.log; (3) выведите результат в HTML; (4) добавьте поля ввода и обработчик; (5) обработайте ошибки; (6) проверьте вторым аккаунтом. Не объединяйте все обработчики в один файл.</p><p>Структура проекта с самого начала, на основе исходного репозитория:</p><pre><code>frontend/
+    index.html
+    init.js
+    balances.js
+    proposals.js
+    createProposal.js
+    vote.js
+    buyRTK.js
+    delegate.js
+    delegations.js
+    deleteProposal.js
+    events.js
+    package.json
+    package-lock.json
+    node_modules/
+    dataContracts/
+        DAO.json
+        SystemToken.json
+        WrapToken.json</code></pre><p>init.js хранит общие объекты и подключает кошелек. balances.js читает баланс, proposals.js отображает предложения, createProposal.js создает предложение, vote.js голосует, buyRTK.js покупает RTK, delegate.js делегирует, delegations.js показывает свои делегации, deleteProposal.js отменяет предложение. events.js — дополнительный модуль для подписок, если он нужен. Если в вашем Solidity создание и старт голосования разделены, добавьте startVoting.js. Один файл — одна задача; вспомогательные функции остаются рядом с ней. Не создавайте взаимные импорты без необходимости.</p><pre><code>&lt;script type="module" src="./init.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./balances.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./proposals.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./createProposal.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./vote.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./buyRTK.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./delegate.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./delegations.js"&gt;&lt;/script&gt;
+&lt;script type="module" src="./deleteProposal.js"&gt;&lt;/script&gt;</code></pre><h4>Как модули взаимодействуют между собой</h4><p>Например, vote.js импортирует DAOcontract из init.js, updateBalance из balances.js и loadProposals из proposals.js. После tx.wait() вызывает две уже написанные функции. Файл balances.js не должен импортировать vote.js. Так ошибка в голосовании не требует поиска среди всех обработчиков проекта.</p><p>Если в init.js необходимо вызвать обновление интерфейса после подключения кошелька, можно импортировать функции чтения. При взаимном импорте, как в исходном репозитории, не обращайтесь к еще не созданным объектам на верхнем уровне модуля. В учебном Counter мы избегаем этого: init.js не импортирует readCount.js, а кнопка чтения становится доступной после инициализации.</p><h3>Этап 5. Демонстрация по заданию</h3><table><tr><th>Действие</th><th>Что показать</th></tr><tr><td>Tom создает A: Startup A, 10 000 ETH, 5 минут.</td><td>Новое активное предложение и запущенное голосование.</td></tr><tr><td>Ben — 90 PROFI за; Rick — 60 против; Tom — 120 за.</td><td>После каждой транзакции обновленные балансы и результат.</td></tr><tr><td>Окончание голосования.</td><td>Запись в журнале решений.</td></tr><tr><td>Rick создает B: 5000 ETH, 20 минут; Tom — 900 за; Ben — 600 против.</td><td>Второе голосование и балансы.</td></tr><tr><td>Jack покупает 600 RTK, делегирует Ben.</td><td>Баланс и собственная делегация Jack.</td></tr><tr><td>Rick удаляет голосование.</td><td>Возврат средств пользователям.</td></tr><tr><td>Ben создает F: вес RTK 1/4 вместо 1/2, 5 минут, простое большинство. Rick — 1200 за; Tom — 1000 за.</td><td>Предложение и итог по правилам контракта.</td></tr><tr><td>Tom создает C: добавить Jack, 5 минут, супербольшинство. Tom, Ben, Rick — по 300 за; Jack покупает 1200 RTK и поддерживает Tom.</td><td>После принятия — изменение личного кабинета Jack.</td></tr></table><h3>Проверки перед сдачей</h3><div class="checklist"><label><input type="checkbox"/> Страница не ломается без MetaMask; гость видит принятые предложения.</label><label><input type="checkbox"/> Неверная сеть не позволяет отправить транзакцию.</label><label><input type="checkbox"/> После смены аккаунта данные и роль соответствуют новому пользователю.</label><label><input type="checkbox"/> Несколько активных предложений одновременно видны.</label><label><input type="checkbox"/> Отказ подписи не отображается как успешное действие.</label><label><input type="checkbox"/> Повторное нажатие не создает случайно вторую транзакцию.</label><label><input type="checkbox"/> Баланс и количества токенов учитывают 12 decimals.</label><label><input type="checkbox"/> Пользователь не видит чужие делегации в личном кабинете.</label><label><input type="checkbox"/> Неавтор не может удалить предложение (проверка в контракте).</label><label><input type="checkbox"/> Уведомления и журнал соответствуют фактическому состоянию.</label></div><p>Согласно конкурсному заданию также нужно подготовить исполняемый StartX (X — номер рабочего места), инструкции установки, запуска и эксплуатации, документацию к коду. Материалы этой методички предназначены только для подготовки: правила соревнования ограничивают использование заранее подготовленных файлов.</p><div class="practice"><strong>Самостоятельно</strong><p>Предъявите работающий фронтенд и самостоятельно объясните цепочку от нажатия кнопки до изменения состояния Solidity. Преподаватель меняет один параметр, аккаунт или адрес контракта; найдите ошибку и исправьте ее без переписывания проекта.</p></div><div class="section-complete" data-chapter="s15"><span class="complete-state">Блок не отмечен как изученный</span><button aria-pressed="false" class="complete-button" type="button">Изучил блок</button></div></section><section id="s16"><h2>План обучения и справка</h2><p>Предлагаемый порядок на три недели; темп можно менять. Если студент не умеет написать обработчик кнопки без подсказки, не переходите к вызову контракта.</p><table><tr><th>Неделя</th><th>Главы</th><th>Критерий перехода</th></tr><tr><td>1</td><td>1–7: сеть, Remix, базовый JS, http-serve, DOM</td><td>Самостоятельно запустить сеть, изменить число в Remix и написать обычную страницу с кнопкой, полем и списком и запустить ее через http-serve.</td></tr><tr><td>2</td><td>8–13: npm, модули, await, Provider, Counter, Signer, диагностика</td><td>Прочитать и изменить Counter, объяснить каждый вызов, исправить ошибку в адресе и отклонение подписи.</td></tr><tr><td>3</td><td>14–15 и итоговая практика: токены, списки, роли, события, DAO</td><td>Самостоятельно сопоставить ABI и формы, реализовать действия конкурсного задания.</td></tr></table><h3>Краткая шпаргалка для повторения</h3><table><tr><th>Если нужно...</th><th>Использовать...</th></tr><tr><td>Запустить сайт из frontend</td><td>http-serve . -a 127.0.0.1 -p 8080 -c-1</td></tr><tr><td>Получить HTML-элемент</td><td>document.querySelector(".className")</td></tr><tr><td>Прочитать поле</td><td>input.value (строка)</td></tr><tr><td>Вывести текст</td><td>element.textContent</td></tr><tr><td>Подписать обработчик кнопки</td><td>button.addEventListener("click", functionName)</td></tr><tr><td>Прочитать блокчейн</td><td>JsonRpcProvider или BrowserProvider</td></tr><tr><td>Подписать транзакцию</td><td>BrowserProvider → getSigner()</td></tr><tr><td>Вызвать функцию Solidity</td><td>new ethers.Contract(address, abi, provider/signer)</td></tr><tr><td>Дождаться подтверждения</td><td>await tx.wait()</td></tr><tr><td>Перевести токены в минимальные единицы</td><td>ethers.parseUnits(строка, decimals)</td></tr><tr><td>Перевести ETH в wei</td><td>ethers.parseEther(строка)</td></tr></table><h3>Источники</h3><ul><li><a href="https://www.npmjs.com/package/http-serve">http-serve — пакет npm и документация команд.</a></li><li><a href="https://geth.ethereum.org/docs/developers/dapp-developer/dev-mode">Geth Developer mode</a> и <a href="https://geth.ethereum.org/docs/fundamentals/command-line-options">CLI</a>.</li><li><a href="https://docs.ethers.org/v6/getting-started/">ethers.js v6: Getting Started</a> и <a href="https://docs.ethers.org/v6/">документация API</a>.</li><li><a href="https://github.com/katrin-meow/ModuleA_2026/tree/main/frontend">Пример реализации преподавателя</a>.</li><li>Конкурсное задание 2026, модуль А, стр. 9–17; файл команд «гез (2)(1).txt».</li></ul><p>Команды подобраны для Geth 1.17.2 и ethers 6.16.0. На реальных Windows/macOS с указанным Geth методичка не запускалась; версии меню MetaMask и Remix могут различаться.</p><p>Дополнительные источники: <a href="https://docs.ethers.org/v6/basics/abi/">ethers v6 — ABI</a>, <a href="https://remix-ide.readthedocs.io/en/latest/compile.html">Remix — получение ABI</a>, <a href="https://docs.npmjs.com/cli/commands/npm-ci">npm ci</a>, <a href="https://github.com/katrin-meow/ModuleA_2026/blob/main/contracts/DAO.sol">DAO.sol</a>, <a href="https://github.com/katrin-meow/ModuleA_2026/blob/main/frontend/vote.js">vote.js</a>.</p><p>Установка: <a href="https://geth.ethereum.org/docs/getting-started/installing-geth">официальная инструкция Geth</a>. Поведение dumpgenesis и init: <a href="https://github.com/ethereum/go-ethereum/blob/v1.17.2/cmd/geth/chaincmd.go">исходный код Geth 1.17.2</a>. В главах 1–2 сохранен способ преподавателя; уточнены путь к текущей папке, порядок сохранения genesis и его инициализация.</p></section></main><script>document.querySelectorAll('pre').forEach(function(pre){const b=document.createElement('button');b.type='button';b.textContent='Копировать';b.addEventListener('click',async function(){const code=pre.querySelector('code');try{await navigator.clipboard.writeText(code.textContent);b.textContent='Скопировано'}catch(e){const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Выделено — Ctrl/Cmd+C'}setTimeout(function(){b.textContent='Копировать'},1800)});pre.prepend(b)});if('IntersectionObserver' in window){const links=document.querySelectorAll('.chapter-link');const observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){links.forEach(function(link){link.classList.toggle('active',link.getAttribute('href')==='#'+entry.target.id)})}})},{rootMargin:'-10% 0px -65% 0px'});document.querySelectorAll('main section').forEach(function(section){observer.observe(section)})}</script><script>
+(function(){
+  const key = 'geth-ethers-guide-progress-v4';
+  const sections = Array.from(document.querySelectorAll('.section-complete'));
+  const links = Array.from(document.querySelectorAll('.chapter-link[data-chapter]'));
+  const validIds = new Set(sections.map(function(section){ return section.dataset.chapter; }));
+  let completed = new Set();
+  const hint = document.querySelector('.progress-hint');
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(stored)) completed = new Set(stored.filter(function(id){return validIds.has(id);}));
+  } catch (error) {
+    hint.textContent = 'Прогресс доступен в открытой вкладке; сохранение в браузере недоступно.';
+  }
+  function updateProgress(){
+    sections.forEach(function(section){
+      const done = completed.has(section.dataset.chapter);
+      section.classList.toggle('is-complete', done);
+      const button = section.querySelector('.complete-button');
+      button.setAttribute('aria-pressed', String(done));
+      button.textContent = done ? '✓ Изучено · отменить' : 'Изучил блок';
+      section.querySelector('.complete-state').textContent = done ? 'Блок отмечен как изученный' : 'Блок не отмечен как изученный';
+    });
+    links.forEach(function(link){
+      const done = completed.has(link.dataset.chapter);
+      link.classList.toggle('completed', done);
+      link.setAttribute('aria-label', link.lastElementChild.textContent + (done ? ' — пройден' : ' — не пройден'));
+    });
+    document.querySelector('.progress-count').textContent = completed.size + ' / ' + sections.length;
+    document.querySelector('.progress-fill').style.width = (completed.size / sections.length * 100) + '%';
+    document.querySelector('.progress-track').setAttribute('aria-valuenow', String(completed.size));
+  }
+  sections.forEach(function(section){
+    section.querySelector('button').addEventListener('click', function(){
+      const id = section.dataset.chapter;
+      if (completed.has(id)) completed.delete(id); else completed.add(id);
+      try { localStorage.setItem(key, JSON.stringify(Array.from(completed))); }
+      catch(error) { hint.textContent = 'Прогресс доступен в открытой вкладке; сохранение в браузере недоступно.'; }
+      updateProgress();
+    });
+  });
+  updateProgress();
+})();
+</script></body></html>
